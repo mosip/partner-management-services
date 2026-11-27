@@ -1,0 +1,425 @@
+{
+  "repo_name": "partner-management-services",
+  "head": "12f3b0839595927d7537de5300f6b3532b9af297",
+  "branch": "microservice-merge",
+  "remotes": [
+    "https://github.com/mosip/partner-management-services.git"
+  ],
+  "discovered_at": "2026-11-27T07:34:15Z",
+  "maven": {
+    "poms": [
+      {
+        "path": "partner/pom.xml",
+        "kind": "service",
+        "artifact": "pms-parent",
+        "modules": [
+          "policy-validator",
+          "pms-common",
+          "policy-management-service",
+          "partner-management-service"
+        ],
+        "java_version": "21",
+        "java_version_ref": "partner/pom.xml",
+        "jacoco": true,
+        "jacoco_managed_only": false,
+        "jacoco_ref": "partner/pom.xml:250",
+        "surefire_argline": [
+          "${argLine}"
+        ],
+        "surefire_argline_keeps_agent": true,
+        "test_libs": [
+          "junit",
+          "junit-vintage-engine",
+          "mockito-core"
+        ]
+      },
+      {
+        "path": "partner/partner-management-service/pom.xml",
+        "kind": "service",
+        "artifact": "partner-management-service",
+        "modules": [],
+        "java_version": null,
+        "java_version_ref": "partner/partner-management-service/pom.xml",
+        "jacoco": true,
+        "jacoco_managed_only": false,
+        "jacoco_ref": "partner/partner-management-service/pom.xml:229",
+        "surefire_argline": [
+          "${argLine}"
+        ],
+        "surefire_argline_keeps_agent": true,
+        "test_libs": [
+          "spring-boot-starter-test"
+        ]
+      },
+      {
+        "path": "partner/pms-common/pom.xml",
+        "kind": "service",
+        "artifact": "pms-common",
+        "modules": [],
+        "java_version": null,
+        "java_version_ref": "partner/pms-common/pom.xml",
+        "jacoco": true,
+        "jacoco_managed_only": false,
+        "jacoco_ref": "partner/pms-common/pom.xml:90",
+        "surefire_argline": [
+          "${argLine}"
+        ],
+        "surefire_argline_keeps_agent": true,
+        "test_libs": []
+      },
+      {
+        "path": "partner/policy-management-service/pom.xml",
+        "kind": "service",
+        "artifact": "policy-management-service",
+        "modules": [],
+        "java_version": null,
+        "java_version_ref": "partner/policy-management-service/pom.xml",
+        "jacoco": true,
+        "jacoco_managed_only": false,
+        "jacoco_ref": "partner/policy-management-service/pom.xml:232",
+        "surefire_argline": [
+          "${argLine}"
+        ],
+        "surefire_argline_keeps_agent": true,
+        "test_libs": [
+          "spring-boot-starter-test"
+        ]
+      },
+      {
+        "path": "partner/policy-validator/pom.xml",
+        "kind": "service",
+        "artifact": "policy-validator",
+        "modules": [],
+        "java_version": null,
+        "java_version_ref": "partner/policy-validator/pom.xml",
+        "jacoco": true,
+        "jacoco_managed_only": false,
+        "jacoco_ref": "partner/policy-validator/pom.xml:65",
+        "surefire_argline": [
+          "${argLine}"
+        ],
+        "surefire_argline_keeps_agent": true,
+        "test_libs": []
+      }
+    ],
+    "parent": "partner/pom.xml"
+  },
+  "services": {
+    "partner/partner-management-service": {
+      "test_files": 23,
+      "main_files": 311,
+      "mockmvc": 13,
+      "springboottest": 20,
+      "component_test_example": "partner/partner-management-service/src/test/java/io/mosip/pms/test/partner/controller/NotificationsControllerTest.java"
+    },
+    "partner/pms-common": {
+      "test_files": 2,
+      "main_files": 166,
+      "component_test_example": ""
+    },
+    "partner/policy-management-service": {
+      "test_files": 5,
+      "main_files": 54,
+      "mockmvc": 1,
+      "springboottest": 2,
+      "component_test_example": "partner/policy-management-service/src/test/java/io/mosip/pms/policy/test/controller/PolicyManagementControllerTest.java"
+    },
+    "partner/policy-validator": {
+      "test_files": 1,
+      "main_files": 7,
+      "component_test_example": ""
+    }
+  },
+  "ui_test_projects": [],
+  "system_test_projects": [],
+  "node": [],
+  "ci": {
+    "workflows": [
+      "chart-lint-publish.yml",
+      "db-test.yml",
+      "push-trigger.yml",
+      "release-changes.yml",
+      "tag.yml",
+      "use-pr-linker.yml"
+    ],
+    "uses": [
+      "8398a7/action-slack",
+      "actions/checkout",
+      "actions/setup-java",
+      "actions/upload-artifact",
+      "mosip/kattu/.github/workflows/chart-lint-publish.yml",
+      "mosip/kattu/.github/workflows/db-test.yml",
+      "mosip/kattu/.github/workflows/docker-build.yml",
+      "mosip/kattu/.github/workflows/link-pr-to-issue.yml",
+      "mosip/kattu/.github/workflows/maven-build.yml",
+      "mosip/kattu/.github/workflows/maven-publish-to-nexus.yml",
+      "mosip/kattu/.github/workflows/maven-sonar-analysis.yml",
+      "mosip/kattu/.github/workflows/release-changes.yml",
+      "mosip/kattu/.github/workflows/tag.yml"
+    ]
+  },
+  "db": {
+    "dirs": [
+      "db_upgrade_scripts",
+      "db_scripts"
+    ],
+    "forward": 12,
+    "unpaired": []
+  },
+  "deploy": {
+    "helm": [
+      "helm/pms-partner",
+      "helm/pms-policy"
+    ],
+    "dockerfiles": [
+      "api-test/Dockerfile",
+      "partner/partner-management-service/Dockerfile",
+      "partner/policy-management-service/Dockerfile"
+    ]
+  },
+  "guidance": [
+    "AGENTS.md"
+  ],
+  "api_test": {
+    "root": "api-test",
+    "suite_files": [
+      "testNgXmlFiles/pmsSuite.xml"
+    ],
+    "yaml_files": 273,
+    "cases": 1910,
+    "with_unique_identifier": 1882,
+    "parse_errors": {
+      "pms/ApproveMappingKey/ApproveMappingKey.yml": "while scanning for the next token",
+      "pms/authPartner/AddContacts/AddContact.yml": "while scanning for the next token",
+      "pms/CreatePartner/CreatePartner.yml": "while scanning for the next token",
+      "pms/GenerateApiKey/GenerateApiKey.yml": "while scanning for the next token",
+      "pms/GetCertificate/GetCert.yml": "while scanning for the next token",
+      "pms/GetListOfPartners/GetListOfPartners.yml": "while scanning for the next token",
+      "pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicenseNegativeScenarios.yml": "while scanning for the next token",
+      "pms/partnerPolicyMapping/partnerPolicyMapping.yml": "while scanning for the next token",
+      "pms/PublishPolicy/PublishPolicy.yml": "while scanning for the next token",
+      "pms/SaveSecureBiometricInterfaceCreateDto/SaveSecureBiometricInterfaceCreateDto.yml": "while scanning for the next token",
+      "pms/UpdatePolicyStatus/UpdatePolicyStatus.yml": "while scanning for the next token"
+    },
+    "unwired_yaml": [
+      "pms/ActivateDeactivatePartnerApiKey/ActivateDeactivatePartnerApiKey.yml",
+      "pms/ActivateDeactivatePartnerApiKey/DeactivatePartnerApiKey.yml",
+      "pms/ApproveFTMChipDetail/RejectFTMChipDetail.yml",
+      "pms/CreateDeviceDetail/CreateDeviceDetail.yml",
+      "pms/GetAllApiKeyForAuthPartner2/GetAllApiKeyForAuthPartnernegativescenario.yml",
+      "pms/GetAllDeviceTypes/GetAllDeviceTypes.yml",
+      "pms/GetAllDevicesForSbi/GetAllDevicesForSbi.yml",
+      "pms/GetAllOauthClient/GetAllOidcClientNegativeScenarios.yml",
+      "pms/GetAllSbiDetails/GetAllSbiDetails.yml",
+      "pms/GetPartners/GetPartners.yml",
+      "pms/InactiveMappingDeviceToSbi/InactiveMappingDeviceToSbi.yml",
+      "pms/MispLicense/CreateMispLicense/CreateMispLicense.yml",
+      "pms/MispLicense/GetMISPLicenseByMispID/GetMISPLicenseByMispID.yml",
+      "pms/MispLicense/GetMispLicense/GetMispLicense.yml",
+      "pms/MispLicense/UpdateMispLicense/UpdateMispLicense.yml",
+      "pms/MispLicenseV3/GetMISPPartnerLicenseByPartnerId/GetMISPPartnerLicenseByPartnerId.yml",
+      "pms/MispLicenseV3/GetMISPPartnerLicenseByPartnerId/GetMISPPartnerLicenseByPartnerIdNegTC.yml",
+      "pms/MispLicenseV3/RegenerateMISPPartnerLicense/RegenerateMISPPartnerLicense.yml",
+      "pms/MispLicenseV3/RegenerateMISPPartnerLicense/RegenerateMISPPartnerLicenseNegTC.yml",
+      "pms/PartnerSearch/partnerSearch.yml",
+      "pms/PrintPartner/UpdatePrintPartner/.yml",
+      "pms/SearchAPIs/SearchPartner/createSearchPartner.yml",
+      "pms/SearchAPIs/SearchPolicy/createSearchPolicy.yml",
+      "pms/SearchAPIs/SearchRegisteredDevice/createSearchRegisteredDevice.yml",
+      "pms/UpdateApiKeyExpiryDate/UpdateApiKeyExpiryDate.yml",
+      "pms/UpdateApiKeyExpiryDate/UpdateApiKeyExpiryDateNegTC.yml",
+      "pms/credentialPartner/APIKeyAutoApproval/APIKeyAutoApproval.yml",
+      "pms/device/deregistration/DeRegisterDevice.yml",
+      "pms/device/registration/RegistereDevice.yml"
+    ],
+    "script_classes": {
+      "GetWithParam": 92,
+      "SimplePost": 35,
+      "PatchWithPathParamsAndBody": 24,
+      "SimplePostForAutoGenId": 20,
+      "GetWithQueryParam": 17,
+      "PutWithPathParamsAndBody": 14,
+      "PostWithBodyAndPathParams": 14,
+      "SimplePut": 7,
+      "SimplePatch": 7,
+      "AuditValidator": 4,
+      "PostWithBodyAndPathParamsAndAutoGenId": 3,
+      "DBIntegration": 3,
+      "DBValidator": 2,
+      "PutWithPathParamsAndBodyForAutoGenId": 1,
+      "PostWithOnlyPathParam": 1,
+      "PatchWithPathParamsAndBodyForAutoGenId": 1,
+      "DeleteWithPathParam": 1,
+      "SimplePostWithoutBody": 1,
+      "GetWithParamForAutoGenId": 1,
+      "DownloadRootCertificate": 1
+    },
+    "id_key_names": [
+      "apiKey",
+      "certificateId",
+      "clientId",
+      "id",
+      "label",
+      "licenseKey",
+      "licenseKeyName",
+      "mappingkey",
+      "mispLicenseId",
+      "name",
+      "partnerId",
+      "policyGroupName",
+      "policyId",
+      "sbiCreatedDateTime",
+      "sbiExpiryDateTime",
+      "sbiId"
+    ],
+    "case_name_prefix": [
+      "Pms_",
+      1888
+    ],
+    "case_name_families": {
+      "Pms_": 1888
+    },
+    "case_name_deviations": {
+      "Partner_": 10,
+      "partner_": 1,
+      "PMS_": 11
+    },
+    "uid_module_token": [
+      [
+        "PMS",
+        1798
+      ],
+      [
+        "pms",
+        11
+      ],
+      [
+        "DBDependent",
+        6
+      ]
+    ],
+    "uid_pattern": "^TC_[A-Za-z0-9]+_[A-Za-z0-9_]+_\\d+$",
+    "uid_pattern_matches": 1794,
+    "duplicate_uids": [
+      "tc_pms_deactivatesbiwithassociateddevices_01",
+      "tc_pms_devicetypefilter_02",
+      "tc_pms_sbi_list_17",
+      "tc_pms_sbi_list_21",
+      "tc_pms_getoriginalftmcertifactenegativescenarios_07",
+      "tc_pms_getpartnerexpiringcertificatenegativescenariosnegativescenarios_03",
+      "tc_pms_getvalueforconfigkey_02",
+      "tc_pms_createoidcclient_01",
+      "tc_pms_createoidcclient_02",
+      "tc_pms_createoidcclient_03",
+      "tc_pms_createoidcclient_04",
+      "tc_pms_createoidcclient_05",
+      "tc_pms_createoidcclient_06",
+      "tc_pms_createoidcclient_07",
+      "tc_pms_createoidcclient_08",
+      "tc_pms_createoidcclient_09",
+      "tc_pms_createoidcclient_10",
+      "tc_pms_createoidcclient_11",
+      "tc_pms_updateoidcclient_01",
+      "tc_pms_createsearchpartner_01",
+      "tc_pms_createsearchpartner_02",
+      "tc_pms_createsearchpartner_03",
+      "tc_pms_createsearchpartner_04",
+      "tc_pms_createsearchpartner_05",
+      "tc_pms_createsearchpartner_06",
+      "tc_pms_createsearchpartner_07",
+      "tc_pms_createsearchpartner_08",
+      "tc_pms_createsearchpartner_09",
+      "tc_pms_createsearchpartner_10",
+      "tc_pms_createsearchpartner_11",
+      "tc_pms_createsearchpartner_12",
+      "tc_pms_createsearchpartner_13",
+      "tc_pms_createsearchpartner_14",
+      "tc_pms_createsearchpartner_15",
+      "tc_pms_createsearchpartner_16",
+      "tc_pms_createsearchpartner_17",
+      "tc_pms_createsearchpartner_18",
+      "tc_pms_createsearchpartner_19",
+      "tc_pms_createsearchpartner_20",
+      "tc_pms_createsearchpartner_21",
+      "tc_pms_verifypartnersemail_03"
+    ],
+    "coverage_matrix": false,
+    "profile": {
+      "module_code": "PMS",
+      "resources_root": "src/main/resources",
+      "suite_files": [
+        "testNgXmlFiles/pmsSuite.xml"
+      ],
+      "exclude_dirs": [
+        "config",
+        "dbFiles"
+      ],
+      "ignore_yaml": [
+        "pms/ActivateDeactivatePartnerApiKey/ActivateDeactivatePartnerApiKey.yml",
+        "pms/ActivateDeactivatePartnerApiKey/DeactivatePartnerApiKey.yml",
+        "pms/ApproveFTMChipDetail/RejectFTMChipDetail.yml",
+        "pms/CreateDeviceDetail/CreateDeviceDetail.yml",
+        "pms/GetAllApiKeyForAuthPartner2/GetAllApiKeyForAuthPartnernegativescenario.yml",
+        "pms/GetAllDeviceTypes/GetAllDeviceTypes.yml",
+        "pms/GetAllDevicesForSbi/GetAllDevicesForSbi.yml",
+        "pms/GetAllOauthClient/GetAllOidcClientNegativeScenarios.yml",
+        "pms/GetAllSbiDetails/GetAllSbiDetails.yml",
+        "pms/GetPartners/GetPartners.yml",
+        "pms/InactiveMappingDeviceToSbi/InactiveMappingDeviceToSbi.yml",
+        "pms/MispLicense/CreateMispLicense/CreateMispLicense.yml",
+        "pms/MispLicense/GetMISPLicenseByMispID/GetMISPLicenseByMispID.yml",
+        "pms/MispLicense/GetMispLicense/GetMispLicense.yml",
+        "pms/MispLicense/UpdateMispLicense/UpdateMispLicense.yml",
+        "pms/MispLicenseV3/GetMISPPartnerLicenseByPartnerId/GetMISPPartnerLicenseByPartnerId.yml",
+        "pms/MispLicenseV3/GetMISPPartnerLicenseByPartnerId/GetMISPPartnerLicenseByPartnerIdNegTC.yml",
+        "pms/MispLicenseV3/RegenerateMISPPartnerLicense/RegenerateMISPPartnerLicense.yml",
+        "pms/MispLicenseV3/RegenerateMISPPartnerLicense/RegenerateMISPPartnerLicenseNegTC.yml",
+        "pms/PartnerSearch/partnerSearch.yml",
+        "pms/PrintPartner/UpdatePrintPartner/.yml",
+        "pms/SearchAPIs/SearchPartner/createSearchPartner.yml",
+        "pms/SearchAPIs/SearchPolicy/createSearchPolicy.yml",
+        "pms/SearchAPIs/SearchRegisteredDevice/createSearchRegisteredDevice.yml",
+        "pms/UpdateApiKeyExpiryDate/UpdateApiKeyExpiryDate.yml",
+        "pms/UpdateApiKeyExpiryDate/UpdateApiKeyExpiryDateNegTC.yml",
+        "pms/credentialPartner/APIKeyAutoApproval/APIKeyAutoApproval.yml",
+        "pms/device/deregistration/DeRegisterDevice.yml",
+        "pms/device/registration/RegistereDevice.yml"
+      ],
+      "testcase_rules": {
+        "case_name_prefix": "Pms_",
+        "unique_identifier_pattern": "^TC_[A-Za-z0-9]+_[A-Za-z0-9_]+_\\d+$",
+        "extra_id_fields_by_class": {},
+        "extra_id_fields_gate": {},
+        "capture_without_sid": [],
+        "id_key_from_input": {},
+        "severity": {
+          "NAME-003": "WARN"
+        }
+      }
+    },
+    "id_capture": {
+      "extra_id_fields_by_class": {},
+      "extra_id_fields_gate": {},
+      "capture_without_sid": [],
+      "id_key_from_input": {}
+    }
+  },
+  "standards": {
+    "tools": [],
+    "config_files": []
+  },
+  "base_diff": null,
+  "baseline": {
+    "status": "FAIL",
+    "summary": "959 blocking, 362 warning(s), 0 info, 0 approved",
+    "by_rule": {
+      "YAML-PARSE": 11,
+      "NAME-003": 362,
+      "NAME-002": 88,
+      "DEP-001": 575,
+      "DEP-002": 232,
+      "NAME-001": 13,
+      "NAME-004": 40
+    }
+  }
+}
