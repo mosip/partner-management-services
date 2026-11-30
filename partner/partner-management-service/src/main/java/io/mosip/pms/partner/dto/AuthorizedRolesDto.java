@@ -233,4 +233,49 @@ public class AuthorizedRolesDto {
 
 	private List<String> patchdismissnotification;
 
+	// Policy Management Controller (merged from policy-management-service, MOSIP-45834)
+	private List<String> postpoliciesgroupnew;
+
+	private List<String> putpoliciesgrouppolicygroupid;
+
+	private List<String> postpolicies;
+
+	private List<String> postpoliciespolicyidgrouppublish;
+	
+	private List<String> putpoliciespolicyid;
+	
+	private List<String> patchpoliciespolicyidgrouppolicygroupid;
+	
+	private List<String> getpolicies;
+	
+	private List<String> getpoliciespolicyid;
+	
+	private List<String> getpoliciesapikey;
+	
+	private List<String> getpoliciespolicyidpartnerpartnerid;
+	
+	private List<String> getpoliciesgrouppolicygroupid;
+	
+	private List<String> getpoliciesgroupall;
+	
+	private List<String> postpoliciesgroupsearch;
+	
+	private List<String> postpoliciessearch;
+	
+	private List<String> getpoliciesconfigkey;
+	
+	private List<String> postpoliciesgroupfiltervalues;
+	
+	private List<String> postpoliciesfiltervalues;
+	
+	private List<String> getactivegroupgroupname;
+
+	private List<String> getpolicygroups;
+
+	private List<String> getallpolicies;
+
+	private List<String> patchdeactivatepolicy;
+
+	private List<String> patchdeactivatepolicygroup;
+
 }

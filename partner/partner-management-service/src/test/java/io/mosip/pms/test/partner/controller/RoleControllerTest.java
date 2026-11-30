@@ -37,6 +37,6 @@ public class RoleControllerTest {
 		RoleExtnDto response = new RoleExtnDto();
 		response.setRoles(List.of("MISP_Partner","Auth_Partner"));
 		Mockito.when(roleService.getUIRequiredRoles()).thenReturn(response);
-		mockMvc.perform(MockMvcRequestBuilders.get("/roles")).andExpect(MockMvcResultMatchers.status().isOk());
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/roles")).andExpect(MockMvcResultMatchers.status().isOk());
 	}
 }

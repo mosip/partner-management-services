@@ -27,15 +27,11 @@ function installing_pms() {
   PMP_UI_HOST=$(kubectl get cm global -o jsonpath={.data.mosip-pmp-host})
 
   PARTNER_MANAGER_SERVICE_NAME="pms-partner"
-  POLICY_MANAGER_SERVICE_NAME="pms-policy"
 
+  # pms-partner serves both /v1/partnermanager and /v1/policymanager
+  # (policy-management-service is merged into partner-management-service; there is no pms-policy chart).
   echo Installing partner manager
   helm -n $NS install $PARTNER_MANAGER_SERVICE_NAME mosip/pms-partner \
-  --set istio.corsPolicy.allowOrigins[0].prefix=https://$PMP_UI_HOST \
-  --version $CHART_VERSION
-
-  echo Installing policy manager
-  helm -n $NS install $POLICY_MANAGER_SERVICE_NAME mosip/pms-policy \
   --set istio.corsPolicy.allowOrigins[0].prefix=https://$PMP_UI_HOST \
   --version $CHART_VERSION
 

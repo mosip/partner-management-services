@@ -66,7 +66,7 @@ public class NotificationsControllerTest {
 
         Mockito.when(notificationsService.getNotifications(pageNo, pageSize, filterDto))
                 .thenReturn(responseWrapper);
-        mockMvc.perform(MockMvcRequestBuilders.get("/notifications")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/notifications")
                         .param("pageNo", String.valueOf(pageNo))
                         .param("pageSize", String.valueOf(pageSize))
                         .param("notificationStatus", "active")
@@ -98,7 +98,7 @@ public class NotificationsControllerTest {
 
         Mockito.when(notificationsService.getNotifications(pageNo, pageSize, filterDto))
                 .thenReturn(responseWrapper);
-        mockMvc.perform(MockMvcRequestBuilders.get("/notifications")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/notifications")
                         .param("pageNo", String.valueOf(pageNo))
                         .param("pageSize", String.valueOf(pageSize)))
                 .andExpect(MockMvcResultMatchers.status().isOk());
@@ -110,7 +110,7 @@ public class NotificationsControllerTest {
         ResponseWrapperV2<PageResponseV2Dto<NotificationsResponseDto>> responseWrapper = new ResponseWrapperV2<>();
         Mockito.when(notificationsService.getNotifications(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(NotificationsFilterDto.class)))
                 .thenReturn(responseWrapper);
-        mockMvc.perform(MockMvcRequestBuilders.get("/notifications")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/notifications")
                         .param("mispLicenseKeyName", "testKey"))
                 .andExpect(MockMvcResultMatchers.status().isOk());
     }
@@ -121,7 +121,7 @@ public class NotificationsControllerTest {
         ResponseWrapperV2<PageResponseV2Dto<NotificationsResponseDto>> responseWrapper = new ResponseWrapperV2<>();
         Mockito.when(notificationsService.getNotifications(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(NotificationsFilterDto.class)))
                 .thenReturn(responseWrapper);
-        mockMvc.perform(MockMvcRequestBuilders.get("/notifications")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/notifications")
                         .param("mispPartnerId", "partner123"))
                 .andExpect(MockMvcResultMatchers.status().isOk());
     }
@@ -144,7 +144,7 @@ public class NotificationsControllerTest {
         Mockito.when(notificationsService.dismissNotification("12345", requestDto))
                 .thenReturn(responseWrapper);
 
-        mockMvc.perform(MockMvcRequestBuilders.patch("/notifications/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/notifications/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(requestWrapper))).andExpect(status().isOk());
     }
 
@@ -152,7 +152,7 @@ public class NotificationsControllerTest {
     @WithMockUser(roles = {"PARTNER_ADMIN"})
     public void getNotificationsWithVeryLargePageNoReturnsValidationError() throws Exception {
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/notifications")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/notifications")
                         .param("pageNo", "4567890908909")
                         .param("pageSize", "4")
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -180,7 +180,7 @@ public class NotificationsControllerTest {
         Mockito.when(notificationsService.dismissNotification("12345", requestDto))
                 .thenReturn(responseWrapper);
 
-        mockMvc.perform(MockMvcRequestBuilders.patch("/notifications/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/notifications/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(requestWrapper))).andExpect(status().isOk());
     }
 }

@@ -282,14 +282,14 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"DEVICE_PROVIDER"})
     public void createsbiTest() throws Exception {      
 
-        mockMvc.perform(post("/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(post("/v1/partnermanager/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createRequest))).andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(roles = {"DEVICE_PROVIDER"})
     public void updatesbiTest() throws Exception {
-    	mockMvc.perform(put("/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(put("/v1/partnermanager/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(updateRequest))).andExpect(status().isOk());
     }
     
@@ -297,7 +297,7 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"PARTNER_ADMIN"})
     public void approveDeviceDetailsTest() throws JsonProcessingException, Exception {
     	RequestWrapper<SecureBiometricInterfaceStatusUpdateDto> createrequest=approvalRequest(false);
-    	mockMvc.perform(MockMvcRequestBuilders.patch("/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createrequest))).andExpect(status().isOk());    	
     }
     
@@ -305,7 +305,7 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"DEVICE_PROVIDER"})
     public void searchSecureBiometricTest() throws JsonProcessingException, Exception {
     	RequestWrapper<DeviceSearchDto> createrequest=searchRequest();
-    	mockMvc.perform(MockMvcRequestBuilders.post("/securebiometricinterface/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/securebiometricinterface/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createrequest))).andExpect(status().isOk());    	
     }
     
@@ -313,7 +313,7 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"PARTNER_ADMIN"})
     public void approveDeviceDetailsTest_regDevice() throws JsonProcessingException, Exception {
     	RequestWrapper<SecureBiometricInterfaceStatusUpdateDto> createrequest=approvalRequest(true);
-    	mockMvc.perform(MockMvcRequestBuilders.patch("/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createrequest))).andExpect(status().isOk());    	
     }
     
@@ -321,7 +321,7 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"DEVICE_PROVIDER"})
     public void createsbiTest_regDevice() throws Exception {
     	RequestWrapper<SecureBiometricInterfaceCreateDto> createRequest=createRequest(true);
-        mockMvc.perform(post("/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(post("/v1/partnermanager/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createRequest))).andExpect(status().isOk());
     }
 
@@ -329,7 +329,7 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"DEVICE_PROVIDER"})
     public void updatesbiTest_regDevice() throws Exception {
     	RequestWrapper<SecureBiometricInterfaceUpdateDto> updateRequest=updateRequest(true);
-    	mockMvc.perform(put("/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(put("/v1/partnermanager/securebiometricinterface").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(updateRequest))).andExpect(status().isOk());
     }
     
@@ -337,7 +337,7 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"DEVICE_PROVIDER"})
     public void searchRegSecureBiometricTest() throws JsonProcessingException, Exception {
     	RequestWrapper<DeviceSearchDto> createrequest=searchRegRequest();
-    	mockMvc.perform(MockMvcRequestBuilders.post("/securebiometricinterface/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/securebiometricinterface/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createrequest))).andExpect(status().isOk());    	
     }
     
@@ -345,7 +345,7 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"DEVICE_PROVIDER"})
     public void filterSecureBiometricTest() throws JsonProcessingException, Exception {
     	RequestWrapper<FilterValueDto> createrequest=createFilterRequest();
-    	mockMvc.perform(MockMvcRequestBuilders.post("/securebiometricinterface/filtervalues").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/securebiometricinterface/filtervalues").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createrequest))).andExpect(status().isOk());    	
     }
     
@@ -353,7 +353,7 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"DEVICE_PROVIDER"})
     public void mapDeviceDetailsTest() throws JsonProcessingException, Exception {
     	RequestWrapper<DeviceDetailSBIMappingDto> createrequest=createMappingRequest();
-    	mockMvc.perform(MockMvcRequestBuilders.put("/securebiometricinterface/devicedetails/map").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(MockMvcRequestBuilders.put("/v1/partnermanager/securebiometricinterface/devicedetails/map").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createrequest))).andExpect(status().isOk());    	
     }
     
@@ -361,7 +361,7 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"DEVICE_PROVIDER"})
     public void removeMapDeviceDetailsTest() throws JsonProcessingException, Exception {
     	RequestWrapper<DeviceDetailSBIMappingDto> removeMappingrequest=createMappingRequest();
-    	mockMvc.perform(MockMvcRequestBuilders.put("/securebiometricinterface/devicedetails/map/remove").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(MockMvcRequestBuilders.put("/v1/partnermanager/securebiometricinterface/devicedetails/map/remove").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(removeMappingrequest))).andExpect(status().isOk());    	
     }
     
@@ -369,7 +369,7 @@ public class SecureBiometricInterfaceControllerTest {
     @WithMockUser(roles = {"DEVICE_PROVIDER"})
     public void searchMappedDeviceDetailsSecureBiometricTest() throws JsonProcessingException, Exception {
     	RequestWrapper<DeviceSearchDto> createrequest=searchRequest();
-    	mockMvc.perform(MockMvcRequestBuilders.post("/securebiometricinterface/devicedetails/map/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/securebiometricinterface/devicedetails/map/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createrequest))).andExpect(status().isOk());    	
     }
 
@@ -382,7 +382,7 @@ public class SecureBiometricInterfaceControllerTest {
 		deviceDtoList.add(deviceDto);
 		responseWrapper.setResponse(deviceDtoList);
 		Mockito.when(secureBiometricInterfaceService.getAllDevicesForSbi(Mockito.any())).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/securebiometricinterface/123/devices").contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/securebiometricinterface/123/devices").contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(responseWrapper))).andExpect(status().isOk());
 	}
 
@@ -399,7 +399,7 @@ public class SecureBiometricInterfaceControllerTest {
 
 		Mockito.when(secureBiometricInterfaceService.deactivateSbi(Mockito.anyString(), Mockito.any())).thenReturn(responseWrapper);
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/securebiometricinterface/1234").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/securebiometricinterface/1234").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper))).andExpect(status().isOk());
 	}
 
@@ -422,7 +422,7 @@ public class SecureBiometricInterfaceControllerTest {
 		SbiFilterDto filterDto = new SbiFilterDto();
 		ResponseWrapperV2<PageResponseV2Dto<SbiSummaryDto>> responseWrapper = new ResponseWrapperV2<>();
 		Mockito.when(secureBiometricInterfaceService.getAllSbiDetails(sortFieldName, sortType, pageNo, pageSize, filterDto)).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/securebiometricinterface")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/securebiometricinterface")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -447,7 +447,7 @@ public class SecureBiometricInterfaceControllerTest {
 		SbiFilterDto filterDto = new SbiFilterDto();
 		ResponseWrapperV2<PageResponseV2Dto<SbiSummaryDto>> responseWrapper = new ResponseWrapperV2<>();
 		Mockito.when(secureBiometricInterfaceService.getAllSbiDetails(sortFieldName, sortType, pageNo, pageSize, filterDto)).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/securebiometricinterface")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/securebiometricinterface")
 						.param("pageNo", String.valueOf(pageNo))
 						.param("pageSize", String.valueOf(pageSize)))
 				.andExpect(MockMvcResultMatchers.status().isOk());
@@ -476,7 +476,7 @@ public class SecureBiometricInterfaceControllerTest {
 		ResponseWrapperV2<Object> errorResponseWrapper = new ResponseWrapperV2<>();
 		when(requestValidator.validate(any(), any())).thenReturn(Optional.of(errorResponseWrapper));
 		Mockito.when(secureBiometricInterfaceService.addDeviceToSbi(requestDto, "sbi123")).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.post("/securebiometricinterface/sbi123/devices").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/securebiometricinterface/sbi123/devices").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper))).andExpect(status().isOk());
 	}
 
@@ -502,7 +502,7 @@ public class SecureBiometricInterfaceControllerTest {
 		responseWrapper.setResponse(dto);
 		when(requestValidator.validate(any(), any())).thenReturn(Optional.empty());
 		Mockito.when(secureBiometricInterfaceService.addDeviceToSbi(requestDto, "sbi123")).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.post("/securebiometricinterface/sbi123/devices").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/securebiometricinterface/sbi123/devices").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper))).andExpect(status().isOk());
 	}
 }

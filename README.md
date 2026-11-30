@@ -5,9 +5,11 @@
 ## Overview
 This repository contains the source code MOSIP Partner Management module. For an overview refer [here](https://docs.mosip.io/1.2.0/modules/partner-management-services).  The module exposes API endpoints. For a reference front-end UI implementation refer to [Partner-management UI GitHub repo](https://github.com/mosip/partner-management-portal)
 
-Partner management module contains following services:
-1. Partner management service
-2. Policy management service
+Partner management module contains one deployable service, `partner-management-service` (Helm chart `pms-partner`), which serves:
+1. Partner management APIs under `/v1/partnermanager`
+2. Policy management APIs under `/v1/policymanager` (formerly the separate policy management service; URLs unchanged)
+
+Actuator and Swagger UI for both are under `/v1/partnermanager` (`/v1/partnermanager/actuator/health`, `/v1/partnermanager/swagger-ui.html` with groups `partner` and `policy`). See [helm/pms-partner/README.md](helm/pms-partner/README.md) for upgrade and rollback from the two-service deployment.
 
 ## Databases
 Refer to [SQL scripts](db_scripts).

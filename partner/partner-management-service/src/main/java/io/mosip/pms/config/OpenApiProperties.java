@@ -17,6 +17,8 @@ import lombok.Data;
 public class OpenApiProperties {
 	private InfoProperty info;
 	private PartnerManagementService partnerManagementService;
+	/** Servers of the policy API group (merged from policy-management-service). */
+	private PolicyManagementService policyManagementService;
 }
 
 /**
@@ -48,6 +50,17 @@ class LicenseProperty {
 @Data
 class PartnerManagementService {
 	private List<Server> servers;
+}
+
+/**
+ * Server list of the policy management API group, bound from
+ * {@code openapi.policyManagementService.servers}.
+ */
+@Data
+class PolicyManagementService {
+	private List<Server> servers;
+	/** Title and description of the policy group ({@code openapi.policyManagementService.info.*}). */
+	private InfoProperty info;
 }
 
 /**

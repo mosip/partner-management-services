@@ -93,7 +93,6 @@
     <modules>
         <module>policy-validator</module>
         <module>pms-common</module>
-        <module>policy-management-service</module>
         <module>partner-management-service</module>
     </modules>
 

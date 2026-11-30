@@ -129,7 +129,7 @@ public class PartnerServiceControllerTest {
         when(partnerService.savePartner(any())).thenReturn(response);
         RequestWrapper<PartnerRequest> request = createRequest();
 
-        mockMvc.perform(post("/partners").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(post("/v1/partnermanager/partners").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
     }
     
@@ -137,7 +137,7 @@ public class PartnerServiceControllerTest {
     @WithMockUser(roles = {"PARTNER"})
     public void addContactsTest() throws Exception {
         when(partnerService.createAndUpdateContactDetails(any(), any())).thenReturn(new String());
-        mockMvc.perform(post("/partners/12345/contact/add").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(post("/v1/partnermanager/partners/12345/contact/add").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(addContactRequestWrapper()))).andExpect(status().isOk());
     }
     
@@ -146,7 +146,7 @@ public class PartnerServiceControllerTest {
     public void uploadCACertificateTest() throws Exception{
     	CACertificateResponseDto response = new CACertificateResponseDto();
         when(partnerService.uploadCACertificate(cACertificateRequest())).thenReturn(response);
-        mockMvc.perform(post("/partners/certificate/ca/upload").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(post("/v1/partnermanager/partners/certificate/ca/upload").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createCACertificateRequest()))).andExpect(status().isOk());
     }
     
@@ -155,7 +155,7 @@ public class PartnerServiceControllerTest {
     public void uploadPartnerCertificateTest() throws Exception{
     	PartnerCertificateResponseDto response = new PartnerCertificateResponseDto();
         when(partnerService.uploadPartnerCertificate(any())).thenReturn(response);
-        mockMvc.perform(post("/partners/certificate/upload").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(post("/v1/partnermanager/partners/certificate/upload").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(partnerCertificateRequest()))).andExpect(status().isOk());
     }
     
@@ -163,7 +163,7 @@ public class PartnerServiceControllerTest {
     @WithMockUser(roles = {"PARTNER"})
     public void addBiometricExtractorsTest() throws JsonProcessingException, Exception {
     	when(partnerService.addBiometricExtractors("123456", "12345", getExtractorsInput())).thenReturn(new String());
-    	mockMvc.perform(post("/partners/123456/bioextractors/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(post("/v1/partnermanager/partners/123456/bioextractors/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createAddBiometricExtractorRequest()))).andExpect(status().isOk());
     }
 
@@ -181,21 +181,21 @@ public class PartnerServiceControllerTest {
     public void getCredentialTypePolicyTest() throws Exception{
     	PartnerCredentialTypePolicyDto response = new PartnerCredentialTypePolicyDto();
         when(partnerService.getPartnerCredentialTypePolicy(anyString(), anyString())).thenReturn(response);
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/12345/credentialtype/12345/policies")).andExpect(MockMvcResultMatchers.status().isOk());
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/12345/credentialtype/12345/policies")).andExpect(MockMvcResultMatchers.status().isOk());
     }
     
     @Test
     @WithMockUser(roles = {"PARTNER"})
     public void mapPolicyToCredentialTypeTest() throws Exception{
         when(partnerService.mapPartnerPolicyCredentialType(anyString(), anyString(), anyString())).thenReturn(new String());
-        mockMvc.perform(MockMvcRequestBuilders.post("/partners/12345/credentialtype/12345/policies/12345").with(csrf())).andExpect(MockMvcResultMatchers.status().isOk());
+        mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/partners/12345/credentialtype/12345/policies/12345").with(csrf())).andExpect(MockMvcResultMatchers.status().isOk());
     }
     
     @Test
     @WithMockUser(roles = {"PARTNER"})
     public void getBiometricExtractorsTest() throws JsonProcessingException, Exception {
     	when(partnerService.getBiometricExtractors("123456", "12345")).thenReturn(new ExtractorsDto());
-    	mockMvc.perform(MockMvcRequestBuilders.get("/partners/123456/bioextractors/12345")).andExpect(status().isOk());
+    	mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/123456/bioextractors/12345")).andExpect(status().isOk());
     }
 
     @Test
@@ -204,7 +204,7 @@ public class PartnerServiceControllerTest {
         CredentialTypesListDto dto = new CredentialTypesListDto();
         dto.setCredentialTypes(List.of("euin"));
         when(partnerService.getCredentialTypesByPartnerAndPolicy("12345", "p001")).thenReturn(dto);
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/12345/policies/p001/credential-types"))
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/12345/policies/p001/credential-types"))
                 .andExpect(status().isOk());
     }
 
@@ -214,7 +214,7 @@ public class PartnerServiceControllerTest {
         CredentialTypesListDto dto = new CredentialTypesListDto();
         dto.setCredentialTypes(List.of("qrcode"));
         when(partnerService.getCredentialTypesByPartnerAndPolicy("12345", "p001")).thenReturn(dto);
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/12345/policies/p001/credential-types"))
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/12345/policies/p001/credential-types"))
                 .andExpect(status().isOk());
     }
 
@@ -224,7 +224,7 @@ public class PartnerServiceControllerTest {
         CredentialTypesListDto dto = new CredentialTypesListDto();
         dto.setCredentialTypes(List.of("auth"));
         when(partnerService.getCredentialTypesByPartnerAndPolicy("adminPartner", "pol99")).thenReturn(dto);
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/adminPartner/policies/pol99/credential-types"))
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/adminPartner/policies/pol99/credential-types"))
                 .andExpect(status().isOk());
     }
 
@@ -242,7 +242,7 @@ public class PartnerServiceControllerTest {
     public void retrievePartnerCertificateTest() throws Exception {
         PartnerCertDownloadResponeDto partnerCertDownloadResponeDto = new PartnerCertDownloadResponeDto();
         when(partnerService.getPartnerCertificate(any())).thenReturn(partnerCertDownloadResponeDto);
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/12345/certificate")).andExpect(MockMvcResultMatchers.status().isOk());
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/12345/certificate")).andExpect(MockMvcResultMatchers.status().isOk());
     }
     
     
@@ -251,7 +251,7 @@ public class PartnerServiceControllerTest {
     public void retrievePartnerDetailsTest() throws Exception {
         RetrievePartnerDetailsResponse response = new RetrievePartnerDetailsResponse();
         when(partnerService.getPartnerDetails("12345")).thenReturn(response);
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/12345")).andExpect(MockMvcResultMatchers.status().isOk());
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/12345")).andExpect(MockMvcResultMatchers.status().isOk());
     }
     
     @Test
@@ -265,7 +265,7 @@ public class PartnerServiceControllerTest {
     	when(partnerService.updatePartnerDetail(any(), any())).thenReturn(response);
     	RequestWrapper<PartnerUpdateRequest> request = updateRequest();
     	
-    	mockMvc.perform(put("/partners/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(put("/v1/partnermanager/partners/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
     			.content(objectMapper.writeValueAsString(request))).andExpect(MockMvcResultMatchers.status().isOk());
     }
     
@@ -286,14 +286,14 @@ public class PartnerServiceControllerTest {
     	list_aPIkeyRequests.add(aPIkeyRequests);
 		
        when(partnerService.retrieveAllApiKeyRequestsSubmittedByPartner(partnerId)).thenReturn(list_aPIkeyRequests);
-       mockMvc.perform(MockMvcRequestBuilders.get("/partners/12345/apikey/request")).andExpect(MockMvcResultMatchers.status().isOk());
+       mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/12345/apikey/request")).andExpect(MockMvcResultMatchers.status().isOk());
     }
     
     @Test
     @WithMockUser(roles = {"PARTNER"})
     public void searchPartnerTest() throws Exception{
     	RequestWrapper<PartnerSearchDto> request = createSearchPartnerRequest();
-        mockMvc.perform(MockMvcRequestBuilders.post("/partners/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/partners/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
     }
     
@@ -301,7 +301,7 @@ public class PartnerServiceControllerTest {
     @WithMockUser(roles = {"PARTNER"})
     public void searchPartnerTypeTest() throws Exception{
     	RequestWrapper<SearchDto> request = createSearchPartnerTypeRequest();
-        mockMvc.perform(MockMvcRequestBuilders.post("/partners/partnertype/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/partners/partnertype/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
     }
     
@@ -309,7 +309,7 @@ public class PartnerServiceControllerTest {
     @WithMockUser(roles = {"PARTNER"})
     public void searchApikeyRequestTest() throws Exception{
     	RequestWrapper<SearchDto> request = createSearchPartnerTypeRequest();
-        mockMvc.perform(MockMvcRequestBuilders.post("/partners/apikey/request/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/partners/apikey/request/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
     }
     
@@ -317,7 +317,7 @@ public class PartnerServiceControllerTest {
     @WithMockUser(roles = {"PARTNER"})
     public void searchApikeyTest() throws Exception{
     	RequestWrapper<SearchDto> request = createSearchPartnerTypeRequest();
-        mockMvc.perform(MockMvcRequestBuilders.post("/partners/apikey/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/partners/apikey/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
     }
     
@@ -325,7 +325,7 @@ public class PartnerServiceControllerTest {
     @WithMockUser(roles = {"PARTNER"})
     public void filterValuesTest() throws Exception{
     	RequestWrapper<FilterValueDto> request = createFilterRequest();
-        mockMvc.perform(MockMvcRequestBuilders.post("/partners/filtervalues").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/partners/filtervalues").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
     }
 
@@ -333,7 +333,7 @@ public class PartnerServiceControllerTest {
     @WithMockUser(roles = {"PARTNER"})
     public void apikeyRequetsFilterValuesTest() throws Exception{
     	RequestWrapper<FilterValueDto> request = createFilterRequest();
-        mockMvc.perform(MockMvcRequestBuilders.post("/partners/apikey/request/filtervalues").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/partners/apikey/request/filtervalues").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
     }
     
@@ -341,7 +341,7 @@ public class PartnerServiceControllerTest {
     @WithMockUser(roles = {"PARTNER"})
     public void updatePolicyGroup() throws Exception{    
     	when(partnerService.updatePolicyGroup(any(), any())).thenReturn("Success");
-    	mockMvc.perform(put("/partners/1234/policygroup/5678").with(csrf())).andExpect(MockMvcResultMatchers.status().isOk());
+    	mockMvc.perform(put("/v1/partnermanager/partners/1234/policygroup/5678").with(csrf())).andExpect(MockMvcResultMatchers.status().isOk());
     }
     
     @Test    
@@ -352,7 +352,7 @@ public class PartnerServiceControllerTest {
     	EmailVerificationRequestDto requestDto = new EmailVerificationRequestDto();
     	request.setRequest(requestDto);
     	when(partnerService.isPartnerExistsWithEmail(request.getRequest().getEmailId())).thenReturn(response);
-    	mockMvc.perform(put("/partners/email/verify").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(put("/v1/partnermanager/partners/email/verify").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
     			.content(objectMapper.writeValueAsString(request))).andExpect(MockMvcResultMatchers.status().isOk());
     }
 
@@ -369,7 +369,7 @@ public class PartnerServiceControllerTest {
         when(partnerService.requestForPolicyMapping(any(PartnerPolicyMappingRequest.class), eq("1234")))
                 .thenReturn(response);
 
-        MvcResult result = mockMvc.perform(post("/partners/1234/policy/map").with(csrf())
+        MvcResult result = mockMvc.perform(post("/v1/partnermanager/partners/1234/policy/map").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -388,7 +388,7 @@ public class PartnerServiceControllerTest {
         requestDto.setLabel("123");
     	request.setRequest(requestDto);
     	when(partnerManagerService.generateAPIKey("1234",requestDto)).thenReturn(response);
-    	mockMvc.perform(MockMvcRequestBuilders.patch("/partners/1234/generate/apikey").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+    	mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/partners/1234/generate/apikey").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
     			.content(objectMapper.writeValueAsString(request))).andExpect(MockMvcResultMatchers.status().isOk());
     }
 
@@ -400,7 +400,7 @@ public class PartnerServiceControllerTest {
         PartnerCertDownloadRequestDto requestDto = new PartnerCertDownloadRequestDto();
         requestWrapper.setRequest(requestDto);
         when(partnerService.getPartnerCertificate(requestDto)).thenReturn(certDownloadResponeDto);
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/1234/certificate")).andExpect(MockMvcResultMatchers.status().isOk());
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/1234/certificate")).andExpect(MockMvcResultMatchers.status().isOk());
     }
 
     @Test
@@ -413,7 +413,7 @@ public class PartnerServiceControllerTest {
         requestWrapper.setRequest(requestDto);
         responseWrapper.setResponse(originalCertDownloadResponseDto);
         when(partnerService.getPartnerCertificateData(requestDto)).thenReturn(responseWrapper);
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/1234/certificate-data")).andExpect(MockMvcResultMatchers.status().isOk());
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/1234/certificate-data")).andExpect(MockMvcResultMatchers.status().isOk());
     }
 
     @Test
@@ -424,7 +424,7 @@ public class PartnerServiceControllerTest {
         java.util.Optional raw = java.util.Optional.of(validation);
         Mockito.when(requestValidator.validate(anyString(), any(RequestWrapperV2.class))).thenReturn(raw);
 
-        mockMvc.perform(put("/partners/exists").with(csrf())
+        mockMvc.perform(put("/v1/partnermanager/partners/exists").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(objectMapper.writeValueAsString(createPartnerExistsRequestWrapper())))
                 .andExpect(status().isOk());
@@ -440,7 +440,7 @@ public class PartnerServiceControllerTest {
         Mockito.when(requestValidator.validate(anyString(), any(RequestWrapperV2.class))).thenReturn(java.util.Optional.empty());
         when(partnerService.checkPartnerExists(any())).thenReturn(response);
 
-        mockMvc.perform(put("/partners/exists").with(csrf())
+        mockMvc.perform(put("/v1/partnermanager/partners/exists").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(objectMapper.writeValueAsString(createPartnerExistsRequestWrapper())))
                 .andExpect(status().isOk());
@@ -456,7 +456,7 @@ public class PartnerServiceControllerTest {
         java.util.Optional raw = java.util.Optional.of(validation);
         Mockito.when(requestValidator.validate(anyString(), any(RequestWrapperV2.class))).thenReturn(raw);
 
-        mockMvc.perform(post("/partners/v3").with(csrf())
+        mockMvc.perform(post("/v1/partnermanager/partners/v3").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(objectMapper.writeValueAsString(createCreatePartnerRequestWrapper())))
                 .andExpect(status().isOk());
@@ -472,7 +472,7 @@ public class PartnerServiceControllerTest {
         Mockito.when(requestValidator.validate(anyString(), any(RequestWrapperV2.class))).thenReturn(java.util.Optional.empty());
         when(partnerService.createPartner(any())).thenReturn(response);
 
-        mockMvc.perform(post("/partners/v3").with(csrf())
+        mockMvc.perform(post("/v1/partnermanager/partners/v3").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(objectMapper.writeValueAsString(createCreatePartnerRequestWrapper())))
                 .andExpect(status().isOk());
@@ -731,7 +731,7 @@ public class PartnerServiceControllerTest {
 
         responseWrapper.setResponse(certificateDtoList);
         when(partnerService.getPartnerCertificatesDetails(any())).thenReturn(responseWrapper);
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/partner-certificates-details")).andExpect(MockMvcResultMatchers.status().isOk());
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/partner-certificates-details")).andExpect(MockMvcResultMatchers.status().isOk());
     }
 
     @Test
@@ -747,7 +747,7 @@ public class PartnerServiceControllerTest {
         Mockito.when(partnerService.getPartnersV3(Mockito.anyString(), Mockito.any(), Mockito.any()))
                 .thenReturn(responseWrapper);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/v3")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/v3")
                         .param("status", "approved")
                         .param("policyGroupAvailable", "true")
                         .param("partnerType", "Auth_Partner"))
@@ -767,7 +767,7 @@ public class PartnerServiceControllerTest {
         Mockito.when(partnerService.getPartnersV3(Mockito.anyString(), Mockito.any(), Mockito.any()))
                 .thenReturn(responseWrapper);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/v3")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/v3")
                         .param("status", "approved")
                         .param("partnerType", "Device_Provider"))
                 .andExpect(status().isOk());
@@ -791,7 +791,7 @@ public class PartnerServiceControllerTest {
 
         Mockito.when(partnerService.registerPartner(partnerRequestDto)).thenReturn(partnerResponse);
 
-        mockMvc.perform(post("/partners/v2").with(csrf())
+        mockMvc.perform(post("/v1/partnermanager/partners/v2").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(requestWrapper)))
                 .andExpect(status().isOk()).andReturn();
@@ -810,7 +810,7 @@ public class PartnerServiceControllerTest {
 
         Mockito.when(partnerService.getPartnersV3("approved", true, "typeA")).thenReturn(responseWrapper);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/partners/v3?status=approved")).andExpect(MockMvcResultMatchers.status().isOk());
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/v3?status=approved")).andExpect(MockMvcResultMatchers.status().isOk());
 
     }
 
@@ -831,7 +831,7 @@ public class PartnerServiceControllerTest {
         request.setId("test-id");
         request.setVersion("1.0");
 
-        mockMvc.perform(put("/partners/v2/12345").with(csrf())
+        mockMvc.perform(put("/v1/partnermanager/partners/v2/12345").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
@@ -851,7 +851,7 @@ public class PartnerServiceControllerTest {
         request.setId("test-id");
         request.setVersion("1.0");
 
-        mockMvc.perform(put("/partners/v2/12345").with(csrf())
+        mockMvc.perform(put("/v1/partnermanager/partners/v2/12345").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -866,7 +866,7 @@ public class PartnerServiceControllerTest {
         request.setId("test-id");
         request.setVersion("1.0");
 
-        mockMvc.perform(put("/partners/v2/12345").with(csrf())
+        mockMvc.perform(put("/v1/partnermanager/partners/v2/12345").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().is4xxClientError());

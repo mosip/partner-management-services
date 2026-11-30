@@ -84,7 +84,7 @@ public class MISPLicenseControllerTest {
 		MISPLicenseResponseDto response = new MISPLicenseResponseDto();
 		Mockito.when(infraProvidertService.approveInfraProvider(Mockito.any())).thenReturn(response);
 		RequestWrapper<MISPLicenseRequestDto> request = createRequest();
-		mockMvc.perform(post("/misps").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(post("/v1/partnermanager/misps").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	}
 
@@ -94,7 +94,7 @@ public class MISPLicenseControllerTest {
 		MISPLicenseResponseDto response = new MISPLicenseResponseDto();
 		Mockito.when(infraProvidertService.updateInfraProvider(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(response);
 		RequestWrapper<MISPLicenseUpdateRequestDto> request = createUpdateRequest();
-		mockMvc.perform(put("/misps").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(put("/v1/partnermanager/misps").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(request))).andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
@@ -102,7 +102,7 @@ public class MISPLicenseControllerTest {
 	@Test
 	@WithMockUser(roles = {"MISP_PARTNER"})
 	public void getLicenseDetailsTest () throws MISPServiceException , Exception{
-		mockMvc.perform(MockMvcRequestBuilders.get("/misps")).
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/misps")).
 		andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
@@ -110,7 +110,7 @@ public class MISPLicenseControllerTest {
 	@WithMockUser(roles = {"PARTNER_ADMIN"})
 	public void regenarteLicenseKeyTest () throws Exception{
 		Mockito.when(infraProvidertService.regenerateKey("12345")).thenReturn(new MISPLicenseResponseDto() );
-		mockMvc.perform(MockMvcRequestBuilders.get("/misps/12345/licenseKey")).andExpect(status().isOk());
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/misps/12345/licenseKey")).andExpect(status().isOk());
 	}
 
 	@Test
@@ -118,7 +118,7 @@ public class MISPLicenseControllerTest {
 	public void filterValues () throws Exception{
 		FilterResponseCodeDto response = new FilterResponseCodeDto();
 		Mockito.when(infraProvidertService.filterValues(createFilterRequest().getRequest())).thenReturn(response);
-		mockMvc.perform(post("/misps/filtervalues").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(post("/v1/partnermanager/misps/filtervalues").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(createFilterRequest()))).andExpect(status().isOk());
 	}
 
@@ -127,7 +127,7 @@ public class MISPLicenseControllerTest {
 	public void search () throws Exception{
 		PageResponseDto<MISPLicenseEntity> response = new PageResponseDto<MISPLicenseEntity>();
 		Mockito.when(infraProvidertService.search(searchRequest().getRequest())).thenReturn(response);
-		mockMvc.perform(post("/misps/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(post("/v1/partnermanager/misps/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(searchRequest()))).andExpect(status().isOk());
 	}
 
@@ -140,7 +140,7 @@ public class MISPLicenseControllerTest {
 		data.add(entity);
 		pageResponse.setData(data);
 		Mockito.when(infraProvidertService.search(any(SearchDto.class))).thenReturn(pageResponse);
-		mockMvc.perform(post("/misps/search").with(csrf())
+		mockMvc.perform(post("/v1/partnermanager/misps/search").with(csrf())
 				.contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(searchRequest())))
 				.andExpect(status().isOk());
@@ -261,7 +261,7 @@ public class MISPLicenseControllerTest {
 		when(infraProvidertService.getAllMISPLicenses(sortFieldName, sortType, pageNo, pageSize, filterDto))
 				.thenReturn(responseWrapper);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/misp-licenses")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/misp-licenses")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -287,7 +287,7 @@ public class MISPLicenseControllerTest {
 		when(infraProvidertService.getAllMISPLicenses(sortFieldName, sortType, pageNo, pageSize, filterDto))
 				.thenReturn(responseWrapper);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/misp-licenses")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/misp-licenses")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -299,7 +299,7 @@ public class MISPLicenseControllerTest {
 	@WithMockUser(roles = {"PARTNER_ADMIN"})
 	public void getMispLicensesWithVeryLargePageNoReturnsValidationError() throws Exception {
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/misp-licenses")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/misp-licenses")
 						.param("pageNo", "4567890908909")
 						.param("pageSize", "8")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -325,7 +325,7 @@ public class MISPLicenseControllerTest {
 		when(infraProvidertService.getAllMISPLicenses(any(), any(), any(), any(), any(MISPFilterDto.class)))
 				.thenReturn(responseWrapper);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/misp-licenses")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/misp-licenses")
 						.param("expiryPeriod", String.valueOf(expiryPeriod)))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
@@ -361,7 +361,7 @@ public class MISPLicenseControllerTest {
 		ResponseWrapperV2<Object> errorResponseWrapper = new ResponseWrapperV2<>();
 		when(requestValidator.validate(any(), any())).thenReturn(Optional.of(errorResponseWrapper));
 		Mockito.when(infraProvidertService.generateMISPLicense(generateMISPRequest())).thenReturn(generateMISPResponseWrapper());
-		mockMvc.perform(MockMvcRequestBuilders.post("/misp-licenses").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/misp-licenses").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(generateMISPRequestWrapper()))).andExpect(status().isOk());
 	}
 
@@ -370,7 +370,7 @@ public class MISPLicenseControllerTest {
 	public void generateMispLicenseTest_InvalidRequest() throws Exception {
 		when(requestValidator.validate(any(), any())).thenReturn(Optional.empty());
 		Mockito.when(infraProvidertService.generateMISPLicense(generateMISPRequest())).thenReturn(generateMISPResponseWrapper());
-		mockMvc.perform(MockMvcRequestBuilders.post("/misp-licenses").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/misp-licenses").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(generateMISPRequestWrapper()))).andExpect(status().isOk());
 	}
 
@@ -382,7 +382,7 @@ public class MISPLicenseControllerTest {
 		MISPLicenseDetailsDto detailsDto = new MISPLicenseDetailsDto();
 		responseWrapper.setResponse(detailsDto);
 		when(infraProvidertService.getMISPLicenseDetails(mispLicenseId)).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/misp-licenses/" + mispLicenseId))
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/misp-licenses/" + mispLicenseId))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
@@ -417,7 +417,7 @@ public class MISPLicenseControllerTest {
 		Mockito.when(infraProvidertService.updateMISPLicense(eq(mispLicenseId), any(MISPLicensePatchRequestDto.class)))
 				.thenReturn(updateMISPResponseWrapper());
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/misp-licenses/" + mispLicenseId).with(csrf())
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/misp-licenses/" + mispLicenseId).with(csrf())
 				.contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(updateMISPRequestWrapper())))
 				.andExpect(status().isOk());
@@ -432,7 +432,7 @@ public class MISPLicenseControllerTest {
 		ResponseWrapperV2<Object> errorResponseWrapper = new ResponseWrapperV2<>();
 		when(requestValidator.validate(any(), any())).thenReturn(Optional.of(errorResponseWrapper));
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/misp-licenses/" + mispLicenseId).with(csrf())
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/misp-licenses/" + mispLicenseId).with(csrf())
 				.contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(updateMISPRequestWrapper())))
 				.andExpect(status().isOk());
@@ -453,7 +453,7 @@ public class MISPLicenseControllerTest {
 		requestWrapper.setRequest(patchRequest);
 		Mockito.when(infraProvidertService.updateMISPLicense(anyString(), any())).thenReturn(updateMISPResponseWrapper());
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/misp-licenses/" + mispLicenseId).with(csrf())
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/misp-licenses/" + mispLicenseId).with(csrf())
 				.contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper)))
 				.andExpect(status().isOk());
