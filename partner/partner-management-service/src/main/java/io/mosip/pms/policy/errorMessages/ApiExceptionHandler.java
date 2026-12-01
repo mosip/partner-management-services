@@ -18,6 +18,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -50,6 +51,8 @@ import io.mosip.pms.policy.validator.exception.PolicyObjectValidationFailedExcep
  * order, i.e. "io.mosip.pms.*" before "io.mosip.kernel.authcodeflowproxy.*" in the main class
  * {@code @ComponentScan}. Asserted by MergedServiceErrorResponseTest.</p>
  *
+ * <p> AccessDeniedException is answered 403 here because this advice outranks the kernel adapter (MOSIP-45841).</p>
+ *
  * @author Nagarjuna Kuchi
  * @version 1.0
  * 
@@ -57,6 +60,9 @@ import io.mosip.pms.policy.validator.exception.PolicyObjectValidationFailedExcep
 @RestControllerAdvice(basePackages = "io.mosip.pms.policy")
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+
+	private static final String ACCESS_DENIED_ERROR_CODE = "KER-ATH-403";
+	private static final String ACCESS_DENIED_ERROR_MESSAGE = "Forbidden";
 	
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -145,6 +151,24 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		ExceptionUtils.logRootCause(e);
 		return getErrorResponseEntity(e);
 	}
+	/**
+	 * Role check failures (AccessDeniedException) on policy endpoints are answered 403 with the kernel adapter
+	 * body (MOSIP-45841).
+	 *
+	 * @param httpServletRequest
+	 * @param e
+	 * @return
+	 * @throws IOException
+	 */
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<ResponseWrapper<ServiceError>> onAccessDeniedException(
+			HttpServletRequest httpServletRequest, final AccessDeniedException e) throws IOException {
+		ExceptionUtils.logRootCause(e);
+		ResponseWrapper<ServiceError> errorResponse = setErrors(httpServletRequest);
+		errorResponse.getErrors().add(new ServiceError(ACCESS_DENIED_ERROR_CODE, ACCESS_DENIED_ERROR_MESSAGE));
+		return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN);
+	}
+
 		
 	/**
 	 * This method extract the response from HttpServletRequest request.

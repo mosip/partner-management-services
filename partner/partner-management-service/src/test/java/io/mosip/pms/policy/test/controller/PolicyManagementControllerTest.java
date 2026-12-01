@@ -861,6 +861,7 @@ public class PolicyManagementControllerTest {
 	}
 
 	@Test
+	@WithMockUser(roles = {"POLICYMANAGER"})
 	public void deactivatePolicyTest() throws Exception {
 		RequestWrapperV2<DeactivateRequestDto> requestWrapper = new RequestWrapperV2<>();
 		DeactivateRequestDto requestDto = new DeactivateRequestDto();
@@ -880,6 +881,7 @@ public class PolicyManagementControllerTest {
 	}
 
 	@Test
+	@WithMockUser(roles = {"POLICYMANAGER"})
 	public void deactivatePolicyGroupTest() throws Exception {
 		RequestWrapperV2<DeactivateRequestDto> requestWrapper = new RequestWrapperV2<>();
 		DeactivateRequestDto requestDto = new DeactivateRequestDto();
@@ -899,6 +901,7 @@ public class PolicyManagementControllerTest {
 	}
 
 	@Test
+	@WithMockUser(roles = {"POLICYMANAGER"})
 	public void deactivatePolicyGroupTestWithValidationError() throws Exception {
 		RequestWrapperV2<DeactivateRequestDto> requestWrapper = new RequestWrapperV2<>();
 		DeactivateRequestDto requestDto = new DeactivateRequestDto();

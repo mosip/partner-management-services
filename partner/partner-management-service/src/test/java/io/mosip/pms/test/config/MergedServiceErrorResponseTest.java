@@ -9,6 +9,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.type.filter.AssignableTypeFilter;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -49,6 +51,7 @@ import io.mosip.pms.common.constant.ValidationErrorCode;
 import io.mosip.pms.common.util.RequestValidator;
 import io.mosip.pms.partner.exception.PartnerServiceException;
 import io.mosip.pms.partner.service.PartnerService;
+import io.mosip.pms.policy.dto.PolicyWithAuthPolicyDto;
 import io.mosip.pms.policy.errorMessages.ApiExceptionHandler;
 import io.mosip.pms.policy.errorMessages.ErrorMessages;
 import io.mosip.pms.policy.errorMessages.PolicyManagementServiceException;
@@ -69,7 +72,8 @@ import io.mosip.pms.test.PartnerManagementServiceTest;
 @AutoConfigureMockMvc
 @TestPropertySource(properties = { "mosip.role.pms.getpoliciesgrouppolicygroupid=POLICYMANAGER,PARTNER_ADMIN",
 		"mosip.role.pms.getpartnerspartnerid=PARTNER_ADMIN",
-		"mosip.role.pms.postpoliciesgroupnew=POLICYMANAGER,PARTNER_ADMIN" })
+		"mosip.role.pms.postpoliciesgroupnew=POLICYMANAGER,PARTNER_ADMIN",
+		"mosip.role.pms.getpoliciesgroupall=POLICYMANAGER,PARTNER_ADMIN" })
 public class MergedServiceErrorResponseTest {
 
 	@Autowired
@@ -213,12 +217,86 @@ public class MergedServiceErrorResponseTest {
 
 	@Test
 	@WithMockUser(roles = { "PARTNER" })
-	public void policyRoleCheckStillAppliesAndUsesPolicyBody() throws Exception {
+	public void policyRoleCheckReturns403WithKernelBody() throws Exception {
 		mockMvc.perform(MockMvcRequestBuilders.get("/v1/policymanager/policies/group/pg-3"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.errors[0].errorCode")
-						.value(ErrorMessages.INTERNAL_SERVER_ERROR.getErrorCode()));
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].errorCode").value("KER-ATH-403"))
+				.andExpect(jsonPath("$.errors[0].message").value("Forbidden"))
+				.andExpect(jsonPath("$.responsetime").exists())
+				.andExpect(jsonPath("$.responsetime").isNotEmpty());
 		Mockito.verifyNoInteractions(policyManagementService);
+	}
+
+	@Test
+	@WithMockUser(roles = { "PARTNER" })
+	public void policyGroupAllWithWrongRoleReturns403WithKernelBody() throws Exception {
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/policymanager/policies/group/all"))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].errorCode").value("KER-ATH-403"))
+				.andExpect(jsonPath("$.errors[0].message").value("Forbidden"))
+				.andExpect(jsonPath("$.responsetime").exists())
+				.andExpect(jsonPath("$.responsetime").isNotEmpty());
+		Mockito.verifyNoInteractions(policyManagementService);
+	}
+
+	@Test
+	@WithMockUser(roles = { "PARTNER" })
+	public void policyGroupNewWithWrongRoleReturns403WithKernelBody() throws Exception {
+		String body = "{\"id\":\"mosip.partnermanagement.policy.group.create\",\"version\":\"1.0\","
+				+ "\"requesttime\":\"2026-11-27T10:00:00.000Z\",\"request\":{\"name\":\"group1\",\"desc\":\"group one\"}}";
+
+		mockMvc.perform(MockMvcRequestBuilders.post("/v1/policymanager/policies/group/new").with(csrf())
+				.contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].errorCode").value("KER-ATH-403"))
+				.andExpect(jsonPath("$.errors[0].message").value("Forbidden"))
+				.andExpect(jsonPath("$.responsetime").exists())
+				.andExpect(jsonPath("$.responsetime").isNotEmpty());
+		Mockito.verifyNoInteractions(policyManagementService);
+	}
+
+	@Test
+	@WithMockUser(roles = { "POLICYMANAGER" })
+	public void accessDeniedFromServiceOnPolicyEndpointReturns403WithKernelBody() throws Exception {
+		Mockito.when(policyManagementService.getPolicyGroupPolicy("pg-5"))
+				.thenThrow(new AccessDeniedException("denied"));
+
+		String response = mockMvc.perform(MockMvcRequestBuilders.get("/v1/policymanager/policies/group/pg-5"))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].errorCode").value("KER-ATH-403"))
+				.andExpect(jsonPath("$.errors[0].message").value("Forbidden"))
+				.andExpect(jsonPath("$.responsetime").exists())
+				.andExpect(jsonPath("$.responsetime").isNotEmpty())
+				.andReturn().getResponse().getContentAsString();
+		assertFalse(response, response.contains("denied"));
+		Mockito.verify(policyManagementService).getPolicyGroupPolicy("pg-5");
+	}
+
+	@Test
+	@WithMockUser(roles = { "POLICYMANAGER" })
+	public void policyGroupByIdWithPolicyManagerRoleStillReturns200() throws Exception {
+		Mockito.when(policyManagementService.getPolicyGroupPolicy("pg-6"))
+				.thenReturn(new PolicyWithAuthPolicyDto());
+
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/policymanager/policies/group/pg-6"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.errors").isEmpty());
+		Mockito.verify(policyManagementService, Mockito.times(1)).getPolicyGroupPolicy("pg-6");
+	}
+
+	@Test
+	@WithMockUser(roles = { "PARTNER", "POLICYMANAGER" })
+	public void policyGroupAllWithMixedRolesReturns200() throws Exception {
+		Mockito.when(policyManagementService.getPolicyGroup()).thenReturn(Collections.emptyList());
+
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/policymanager/policies/group/all"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.errors").isEmpty());
+		Mockito.verify(policyManagementService, Mockito.times(1)).getPolicyGroup();
 	}
 
 	@Test
