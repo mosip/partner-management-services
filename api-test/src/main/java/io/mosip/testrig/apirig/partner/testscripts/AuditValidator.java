@@ -22,6 +22,7 @@ import io.mosip.testrig.apirig.dto.OutputValidationDto;
 import io.mosip.testrig.apirig.dto.TestCaseDTO;
 import io.mosip.testrig.apirig.partner.utils.PMSConfigManager;
 import io.mosip.testrig.apirig.partner.utils.PMSUtil;
+import io.mosip.testrig.apirig.testrunner.BaseTestCase;
 import io.mosip.testrig.apirig.testrunner.HealthChecker;
 import io.mosip.testrig.apirig.utils.AdminTestException;
 import io.mosip.testrig.apirig.utils.AuthenticationTestException;
@@ -78,6 +79,7 @@ public class AuditValidator extends PMSUtil implements ITest {
 			throw new AdminTestException("AuditValidator requires an endPoint query in the test case yml");
 		}
 
+		query = query.replace("$RUNCONTEXT$", BaseTestCase.runContext);
 		logger.info(query);
 		Map<String, Object> response = DBManager.executeQueryAndGetRecord(testCaseDTO.getRole(), query);
 
@@ -106,8 +108,11 @@ public class AuditValidator extends PMSUtil implements ITest {
 	@AfterMethod(alwaysRun = true)
 	public void setResultTestName(ITestResult result) {
 
-		String deleteQuery = "delete from audit.app_audit_log where cr_by = '"
-				+ PMSConfigManager.getproperty("partner_userName") + "'";
+		// Rows are stored with the Keycloak user name: <runContext>pms-<id> (auth partner) or
+		// <currentModule>-<id> (partner). Delete only this run's rows.
+		String deleteQuery = "delete from audit.app_audit_log where cr_by IN ('"
+				+ BaseTestCase.currentModule + "-" + PMSConfigManager.getproperty("partner_userName") + "','"
+				+ BaseTestCase.runContext + PMSConfigManager.getproperty("partner_auth_userName") + "')";
 		logger.info(deleteQuery);
 		DBManager.executeQueryAndDeleteRecord("audit", deleteQuery);
 

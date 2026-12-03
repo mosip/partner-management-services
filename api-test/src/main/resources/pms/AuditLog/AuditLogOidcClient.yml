@@ -1,8 +1,8 @@
 addContact:
    Pms_AddContact_CreateOIDCClient_All_Valid_Smoke:
-      endPoint: SELECT module_name,cr_by FROM audit.app_audit_log where module_name LIKE '%partner%' order by action_dtimes desc LIMIT 5
+      endPoint: SELECT event_id,module_name,cr_by FROM audit.app_audit_log where event_id = 'PMS_PRT_301' AND cr_by = '$RUNCONTEXT$pms-111999' order by action_dtimes desc LIMIT 1
       uniqueIdentifier: TC_PMS_addContact_02
-      description: Validate that creating an OIDC client via PMS fires a partner service audit log entry
+      description: Validate that creating an OIDC client via PMS writes its audit entry (OIDC client create event, created by this run's auth partner user)
       role: audit
       additionalDependencies: TC_PMS_CreateOIDCClient_01
       templateFields: ["partnerQuery","partner service"]
@@ -12,6 +12,7 @@ addContact:
       input: '{
   }'
       output: '{
-   "module_name": "partner service",
-   "cr_by": "111997"
+   "event_id": "PMS_PRT_301",
+   "module_name": "Partner Management Service",
+   "cr_by": "$RUNCONTEXT$pms-111999"
     }'

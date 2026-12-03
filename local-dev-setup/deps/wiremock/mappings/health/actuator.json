@@ -1,0 +1,30 @@
+{
+  "mappings": [
+    {
+      "id": "5b1c2a10-0005-4a00-8000-000000000001",
+      "name": "actuator-health",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "(/v1/[a-z]+)?/actuator/health"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "status": "UP" }
+      }
+    },
+    {
+      "id": "5b1c2a10-0005-4a00-8000-000000000002",
+      "name": "actuator-info",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "(/v1/[a-z]+)?/actuator/info"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "app": "local-stub (MOSIP-45836)" }
+      }
+    }
+  ]
+}

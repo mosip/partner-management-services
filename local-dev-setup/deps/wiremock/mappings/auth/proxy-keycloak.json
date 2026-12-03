@@ -1,0 +1,11 @@
+{
+  "id": "e7540373-f868-5604-a378-e42b21e46792",
+  "priority": 1,
+  "request": {
+    "urlPathPattern": "/auth/.*"
+  },
+  "response": {
+    "proxyBaseUrl": "http://token-stub:8080"
+  },
+  "name": "proxy-keycloak"
+}

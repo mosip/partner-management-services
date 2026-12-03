@@ -30,7 +30,7 @@ uploadPartnerCert:
       input: '{
   "requesttime": "$TIMESTAMP$",
   "certificateData": "$PARTNERCERT$",
-  "partnerId": "$ID:PartnerSelfRegistration_credentialpartner_ForCredentialTypeRole_All_Valid_sid_partnerId$"
+  "partnerId": "$ID:PartnerSelfRegistration_credentialpartner_ForCredentialTypeRole_All_Valid_Smoke_sid_partnerId$"
 }'
       output: ' {
 }'

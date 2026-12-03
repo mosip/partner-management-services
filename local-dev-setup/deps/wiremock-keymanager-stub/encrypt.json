@@ -1,0 +1,24 @@
+{
+  "id": "5b1c2a10-0007-4a00-8000-000000000008",
+  "name": "keymanager-stub-encrypt",
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/keymanager/encrypt"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": null,
+      "version": null,
+      "responsetime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+      "metadata": null,
+      "response": {
+        "data": "{{jsonPath request.body '$.request.data'}}"
+      },
+      "errors": []
+    }
+  }
+}

@@ -3,7 +3,7 @@ SaveSecureBiometricInterfaceCreateDto:
       endPoint: /v1/partnermanager/securebiometricinterface
       role: partnerdevice
       description: Validate that secure biometric interface details can be created successfully by a device provider with all valid inputs
-      uniqueIdentifier: TC_PMS_createSaveSecureBiometricInterface_01	  
+      uniqueIdentifier: TC_PMS_createSaveSecureBiometricInterface_01
       checkErrorsOnlyInResponse: true
       restMethod: post
       inputTemplate: pms/SaveSecureBiometricInterfaceCreateDto/SaveSecureBiometricInterfaceCreateDto

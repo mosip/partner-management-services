@@ -15,13 +15,13 @@ GetMISPPartnerLicenseAfterDeactivation:
         "orgName": "$REMOVE$",
         "policyGroupName": "$REMOVE$",
         "policyName": "$REMOVE$",
-        "mispLicenseKeyName": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_sid_licenseKeyName$",
+        "mispLicenseKeyName": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_Smoke_sid_licenseKeyName$",
         "sortFieldName": "$REMOVE$",
         "sortType": "$REMOVE$",
         "status": "INACTIVE",
         "expiryPeriod": "$REMOVE$"
 }'
         output: '{
-    "mispLicenseId": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_sid_mispLicenseId$",
+    "mispLicenseId": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_Smoke_sid_mispLicenseId$",
     "status": "INACTIVE"
 }'

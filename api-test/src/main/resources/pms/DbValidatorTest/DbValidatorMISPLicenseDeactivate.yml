@@ -9,7 +9,7 @@ DbValidatorMISPLicenseDeactivate:
       inputTemplate: pms/DbValidatorTest/dbValidatorTestOidcClient
       outputTemplate: pms/DbValidatorTest/dbValidatorTestOidcClientResult
       input: '{
-      "misp_license_id": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_sid_mispLicenseId$"
+      "misp_license_id": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_Smoke_sid_mispLicenseId$"
     }'
       output: '{
     }'

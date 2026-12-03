@@ -255,7 +255,7 @@ UploadCertificateMISPCASUBCA:
       output: ' {
       "status": "Upload Success."
 }'
-   Pms_UploadCACertificate_For_DBValidator_Only:
+   Pms_UploadCACertificate_For_DBValidator_Only_Smoke:
       endPoint: /v1/partnermanager/partners/certificate/ca/upload
       uniqueIdentifier: TC_PMS_UploadCertificateMISPCASUBCA_17
       description: Upload valid CA certificate for the DBValidator_07 MISP partner
@@ -266,12 +266,12 @@ UploadCertificateMISPCASUBCA:
       input: '{
  	"requesttime": "$TIMESTAMP$",
  	"certificateData": "$MISPCACERT$",
- 	"partnerId": "$ID:MISPPartnerRegistration_For_DBValidator_Only_sid_partnerId$"
+ 	"partnerId": "$ID:MISPPartnerRegistration_For_DBValidator_Only_Smoke_sid_partnerId$"
 }'
       output: ' {
       "status": "Upload Success."
 }'
-   Pms_UploadSUBCACertificate_For_DBValidator_Only:
+   Pms_UploadSUBCACertificate_For_DBValidator_Only_Smoke:
       endPoint: /v1/partnermanager/partners/certificate/ca/upload
       uniqueIdentifier: TC_PMS_UploadCertificateMISPCASUBCA_18
       description: Upload valid SUBCA certificate for the DBValidator_07 MISP partner
@@ -282,7 +282,7 @@ UploadCertificateMISPCASUBCA:
       input: '{
  	"requesttime": "$TIMESTAMP$",
  	"certificateData": "$MISPINTERCERT$",
- 	"partnerId": "$ID:MISPPartnerRegistration_For_DBValidator_Only_sid_partnerId$"
+ 	"partnerId": "$ID:MISPPartnerRegistration_For_DBValidator_Only_Smoke_sid_partnerId$"
 }'
       output: ' {
       "status": "Upload Success."

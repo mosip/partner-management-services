@@ -23,9 +23,19 @@ local.properties
 .DS_Store
 test.txt
 .idea/
-.settings/
 .sonarlint/
 .recommenders/
 /.recommenders/
 **/*.iml
 .vscode
+
+# Local run tooling (MOSIP-45836)
+.local/
+*.pid
+*/.classpath
+*/.project
+*/.settings/
+**/.classpath
+**/.project
+**/.settings/
+partner/*/git.properties
