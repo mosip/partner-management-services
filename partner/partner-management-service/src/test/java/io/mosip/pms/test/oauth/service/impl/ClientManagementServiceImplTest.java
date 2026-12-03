@@ -2399,6 +2399,211 @@ public class ClientManagementServiceImplTest {
 		assertNotNull(response);
 	}
 
+	// ---- MOSIP-45850: createOIDCClientV2 success audit ----
+
+	private ClientDetailCreateRequestV3 prepareV2CreateSuccessScenario(boolean esignetReturnsClient) throws Exception {
+		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
+		Collection<GrantedAuthority> newAuthorities = List.of(new SimpleGrantedAuthority("PARTNER_ADMIN"));
+		Method addAuthoritiesMethod = AuthUserDetails.class.getDeclaredMethod("addAuthorities", Collection.class, String.class);
+		addAuthoritiesMethod.setAccessible(true);
+		addAuthoritiesMethod.invoke(authUserDetails, newAuthorities, null);
+		SecurityContextHolder.setContext(securityContext);
+		when(authentication.getPrincipal()).thenReturn(authUserDetails);
+		when(securityContext.getAuthentication()).thenReturn(authentication);
+
+		ClientDetailCreateRequestV3 request = new ClientDetailCreateRequestV3();
+		request.setPublicKey(public_key);
+		request.setPolicyId("policy");
+		request.setAuthPartnerId("authPartnerId");
+		List<String> methods = new ArrayList<>();
+		methods.add("private_key_jwt");
+		request.setClientAuthMethods(methods);
+		request.setGrantTypes(methods);
+		request.setLogoUri("https://testcase.pms.net/browse/OIDCClient.png");
+		request.setRedirectUris(methods);
+		request.setName("ClientName");
+
+		when(clientDetailRepository.findById(anyString())).thenReturn(Optional.empty());
+
+		Partner partner = new Partner();
+		partner.setId("authPartnerId");
+		partner.setPartnerTypeCode("Auth_Partner");
+		partner.setIsActive(true);
+		partner.setUserId("123");
+		when(partnerRepository.findById(anyString())).thenReturn(Optional.of(partner));
+
+		AuthPolicy authPolicy = new AuthPolicy();
+		authPolicy.setPolicy_type("Auth");
+		authPolicy.setId("policy");
+		authPolicy.setIsActive(true);
+		authPolicy.setPolicyFileId("{\"allowedKycAttributes\":[{\"attributeName\":\"name\"}],\"allowedAuthTypes\":[{\"authType\":\"otp\",\"mandatory\":false}]}");
+		when(authPolicyRepository.findById(any())).thenReturn(Optional.of(authPolicy));
+
+		List<PartnerPolicyRequest> mappings = new ArrayList<>();
+		PartnerPolicyRequest mapping = new PartnerPolicyRequest();
+		mapping.setPartner(partner);
+		mappings.add(mapping);
+		when(partnerPolicyRequestRepository.findByPartnerIdAndPolicyId(any(), any())).thenReturn(mappings);
+		when(partnerPolicyRequestRepository.findByPartnerIdAndPolicyIdAndStatusCode(any(), any(), any())).thenReturn(mappings);
+
+		Set<String> supportedClaims = new HashSet<>();
+		supportedClaims.add("name");
+		when(authenticationContextClassRefUtil.getPolicySupportedClaims(any())).thenReturn(supportedClaims);
+		Set<String> acrValues = new HashSet<>();
+		acrValues.add("mosip:idp:acr:static-code");
+		when(authenticationContextClassRefUtil.getAuthFactors(any())).thenReturn(acrValues);
+
+		Map<String, Object> esignetResponse = new HashMap<>();
+		if (esignetReturnsClient) {
+			ClientDetailResponse clientDetailResponse = new ClientDetailResponse();
+			clientDetailResponse.setClientId("clientId");
+			clientDetailResponse.setStatus("ACTIVE");
+			esignetResponse.put("response", clientDetailResponse);
+		}
+		when(restUtil.postApi(any(), any(), any(), any(), any(), any(), any())).thenReturn(esignetResponse);
+		when(environment.getProperty("mosip.pms.esignet.oidc.client.create.url")).thenReturn("http://esignet/create");
+		when(environment.getProperty("pmp.partner.certificaticate.get.rest.uri")).thenReturn("http://cert/get");
+
+		Map<String, Object> certResponse = new HashMap<>();
+		PartnerCertDownloadResponeDto certDto = new PartnerCertDownloadResponeDto();
+		certDto.setCertificateData("certData");
+		certResponse.put("response", certDto);
+		when(restUtil.getApi(anyString(), any(), any())).thenReturn(certResponse);
+		doNothing().when(webSubPublisher).notify(any(), any(), any());
+		return request;
+	}
+
+	@Test
+	public void testCreateOIDCClientV2SuccessWritesSuccessAuditOnce() throws Exception {
+		ClientDetailCreateRequestV3 request = prepareV2CreateSuccessScenario(true);
+
+		ResponseWrapperV2<ClientDetailResponse> response = serviceImpl.createOIDCClientV2(request);
+
+		assertTrue(response.getErrors() == null || response.getErrors().isEmpty());
+		assertNotNull(response.getResponse());
+		assertEquals("ACTIVE", response.getResponse().getStatus());
+		// the id the service really gets from mosip.pms.api.id.create.oidc.client.post (bootstrap.properties)
+		assertEquals("mosip.pms.create.oidc.client.post", response.getId());
+		assertEquals("1.0", response.getVersion());
+		String clientId = response.getResponse().getClientId();
+		assertNotNull(clientId);
+		org.mockito.ArgumentCaptor<ClientDetail> saved = org.mockito.ArgumentCaptor.forClass(ClientDetail.class);
+		org.mockito.InOrder inOrder = inOrder(clientDetailRepository, auditUtil);
+		inOrder.verify(clientDetailRepository, times(1)).save(saved.capture());
+		inOrder.verify(auditUtil, times(1)).setAuditRequestDto(ClientServiceAuditEnum.CREATE_CLIENT_SUCCESS, "ClientName", clientId);
+		assertEquals(saved.getValue().getId(), clientId);
+		verify(auditUtil, times(1)).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_SUCCESS), any(), any());
+		verify(auditUtil, never()).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_FAILURE), anyString(), anyString());
+		verify(auditUtil, never()).setAuditRequestDto(ClientServiceAuditEnum.CREATE_CLIENT_FAILURE);
+	}
+
+	@Test
+	public void testCreateOIDCClientV2SuccessAuditUsesPlainRequestNameWithLangMap() throws Exception {
+		ClientDetailCreateRequestV3 request = prepareV2CreateSuccessScenario(true);
+		Map<String, String> langMap = new HashMap<>();
+		langMap.put("eng", "English Client Name");
+		request.setClientNameLangMap(langMap);
+		Object originalLanguages = ReflectionTestUtils.getField(serviceImpl, "supportedOidcLanguages");
+		ResponseWrapperV2<ClientDetailResponse> response;
+		try {
+			ReflectionTestUtils.setField(serviceImpl, "supportedOidcLanguages", List.of("eng"));
+			response = serviceImpl.createOIDCClientV2(request);
+		} finally {
+			ReflectionTestUtils.setField(serviceImpl, "supportedOidcLanguages", originalLanguages);
+		}
+
+		assertTrue(response.getErrors() == null || response.getErrors().isEmpty());
+		org.mockito.ArgumentCaptor<ClientDetail> saved = org.mockito.ArgumentCaptor.forClass(ClientDetail.class);
+		verify(clientDetailRepository, times(1)).save(saved.capture());
+		assertNotEquals("ClientName", saved.getValue().getName());
+		verify(auditUtil, times(1)).setAuditRequestDto(ClientServiceAuditEnum.CREATE_CLIENT_SUCCESS, "ClientName",
+				saved.getValue().getId());
+	}
+
+	@Test
+	public void testCreateOIDCClientV2SuccessAuditFailureStillReturnsSuccess() throws Exception {
+		ClientDetailCreateRequestV3 request = prepareV2CreateSuccessScenario(true);
+		doThrow(new RuntimeException("audit manager down")).when(auditUtil)
+				.setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_SUCCESS), any(), any());
+
+		ResponseWrapperV2<ClientDetailResponse> response = serviceImpl.createOIDCClientV2(request);
+
+		assertTrue(response.getErrors() == null || response.getErrors().isEmpty());
+		assertNotNull(response.getResponse());
+		assertEquals("ACTIVE", response.getResponse().getStatus());
+		assertNotNull(response.getResponse().getClientId());
+		verify(clientDetailRepository, times(1)).save(any(ClientDetail.class));
+		verify(auditUtil, times(1)).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_SUCCESS), any(), any());
+	}
+
+	@Test
+	public void testCreateOIDCClientV2EsignetErrorsListMapsCodeWithoutAudit() throws Exception {
+		ClientDetailCreateRequestV3 request = prepareV2CreateSuccessScenario(false);
+		Map<String, Object> esignetError = new HashMap<>();
+		esignetError.put("errorCode", "invalid_client_id");
+		esignetError.put("errorMessage", "invalid client id");
+		Map<String, Object> esignetResponse = new HashMap<>();
+		esignetResponse.put("errors", List.of(esignetError));
+		when(restUtil.postApi(any(), any(), any(), any(), any(), any(), any())).thenReturn(esignetResponse);
+
+		ResponseWrapperV2<ClientDetailResponse> response = serviceImpl.createOIDCClientV2(request);
+
+		assertNotNull(response.getErrors());
+		assertEquals(1, response.getErrors().size());
+		assertEquals(ErrorCode.INVALID_CLIENT_ID_ESIGNET.getErrorCode(), response.getErrors().get(0).getErrorCode());
+		verify(auditUtil, never()).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_SUCCESS), any(), any());
+		verify(auditUtil, never()).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_FAILURE), any(), any());
+		verify(auditUtil, never()).setAuditRequestDto(ClientServiceAuditEnum.CREATE_CLIENT_FAILURE);
+		verify(clientDetailRepository, never()).save(any(ClientDetail.class));
+	}
+
+	@Test
+	public void testCreateOIDCClientV2DuplicateClientAuditsFailureOnly() throws Exception {
+		ClientDetailCreateRequestV3 request = prepareV2CreateSuccessScenario(true);
+		when(clientDetailRepository.findById(anyString())).thenReturn(Optional.of(new ClientDetail()));
+
+		ResponseWrapperV2<ClientDetailResponse> response = serviceImpl.createOIDCClientV2(request);
+
+		assertNotNull(response.getErrors());
+		assertEquals(1, response.getErrors().size());
+		assertEquals(ErrorCode.DUPLICATE_CLIENT.getErrorCode(), response.getErrors().get(0).getErrorCode());
+		verify(auditUtil, times(1)).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_FAILURE), eq("ClientName"), anyString());
+		verify(auditUtil, never()).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_SUCCESS), any(), any());
+		verify(clientDetailRepository, never()).save(any(ClientDetail.class));
+	}
+
+	@Test
+	public void testCreateOIDCClientV2AdditionalConfigFailureAuditsFailureOnly() throws Exception {
+		ClientDetailCreateRequestV3 request = prepareV2CreateSuccessScenario(true);
+		AdditionalConfigDto additionalConfig = new AdditionalConfigDto();
+		additionalConfig.setUserinfoResponseType("INVALID_TYPE");
+		request.setAdditionalConfig(additionalConfig);
+
+		ResponseWrapperV2<ClientDetailResponse> response = serviceImpl.createOIDCClientV2(request);
+
+		assertNotNull(response.getErrors());
+		assertEquals(1, response.getErrors().size());
+		assertEquals(ErrorCode.INVALID_USERINFO_RESPONSE_TYPE.getErrorCode(), response.getErrors().get(0).getErrorCode());
+		verify(auditUtil, times(1)).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_FAILURE), eq("ClientName"), anyString());
+		verify(auditUtil, never()).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_SUCCESS), any(), any());
+		verify(clientDetailRepository, never()).save(any(ClientDetail.class));
+	}
+
+	@Test
+	public void testCreateOIDCClientV2EsignetErrorWritesNoSuccessAudit() throws Exception {
+		ClientDetailCreateRequestV3 request = prepareV2CreateSuccessScenario(false);
+
+		ResponseWrapperV2<ClientDetailResponse> response = serviceImpl.createOIDCClientV2(request);
+
+		assertNotNull(response.getErrors());
+		assertEquals(1, response.getErrors().size());
+		assertEquals(ErrorCode.API_NULL_RESPONSE_EXCEPTION.getErrorCode(), response.getErrors().get(0).getErrorCode());
+		verify(auditUtil, never()).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_FAILURE), any(), any());
+		verify(auditUtil, never()).setAuditRequestDto(eq(ClientServiceAuditEnum.CREATE_CLIENT_SUCCESS), any(), any());
+		verify(clientDetailRepository, never()).save(any(ClientDetail.class));
+	}
+
 	@Test
 	public void testSetCommonUpdateFieldsWithClientDetailUpdateRequest() throws Exception {
 		ClientDetail clientDetail = new ClientDetail();
