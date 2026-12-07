@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.device.util;
 
 import java.io.IOException;
@@ -344,14 +350,14 @@ public class AuditUtil {
 	private void handlException(HttpStatusCodeException ex) {
 		List<ServiceError> validationErrorsList = ExceptionUtils.getServiceErrorList(ex.getResponseBodyAsString());
 
-		if (ex.getRawStatusCode() == 401) {
+		if (ex.getStatusCode().value() == 401) {
 			if (!validationErrorsList.isEmpty()) {
 				throw new AuthNException(validationErrorsList);
 			} else {
 				throw new BadCredentialsException("Authentication failed from AuthManager");
 			}
 		}
-		if (ex.getRawStatusCode() == 403) {
+		if (ex.getStatusCode().value() == 403) {
 			if (!validationErrorsList.isEmpty()) {
 				throw new AuthZException(validationErrorsList);
 			} else {

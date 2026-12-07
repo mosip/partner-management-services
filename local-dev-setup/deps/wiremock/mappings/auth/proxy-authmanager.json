@@ -1,0 +1,11 @@
+{
+  "id": "0622710e-53fd-5781-8ef4-e6059811ebec",
+  "priority": 1,
+  "request": {
+    "urlPathPattern": "/v1/authmanager/.*"
+  },
+  "response": {
+    "proxyBaseUrl": "http://token-stub:8080"
+  },
+  "name": "proxy-authmanager"
+}

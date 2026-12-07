@@ -197,7 +197,7 @@ createPartnerSelfRegistration:
    Partner_PartnerSelfRegistration_All_for_Get_ApiKey_With_Deactive_Partner_sid:
       endPoint: /v1/partnermanager/partners
       uniqueIdentifier: TC_PMS_createPartnerSelfRegistration_10
-      description: Validate that partner self registration and API key retrieval work correctly even when associated with a deactivated partner using valid inputs	  
+      description: Validate that partner self registration and API key retrieval work correctly even when associated with a deactivated partner using valid inputs
       role: partner
       restMethod: post
       inputTemplate: pms/CreatePartner/createPartner

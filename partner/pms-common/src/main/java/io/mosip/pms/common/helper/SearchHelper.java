@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.common.helper;
 
 import java.lang.reflect.Field;
@@ -26,7 +32,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
 import io.mosip.kernel.core.util.DateUtils;
-import io.mosip.kernel.openid.bridge.model.AuthUserDetails;
+import io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails;
 import io.mosip.pms.common.constant.FilterTypeEnum;
 import io.mosip.pms.common.constant.OrderEnum;
 import io.mosip.pms.common.constant.SearchErrorCode;

@@ -1,7 +1,7 @@
 createPublishPolicy:
    Pms_PublishPolicy_All_Valid_Smoke:
       endPoint: /v1/policymanager/policies/{policyId}/group/{policygroupId}/publish
-      uniqueIdentifier: TC_PMS_publishPolicy_01	  
+      uniqueIdentifier: TC_PMS_publishPolicy_01
       description: Validate that a policy can be published successfully with all valid inputs
       role: partneradmin
       restMethod: post

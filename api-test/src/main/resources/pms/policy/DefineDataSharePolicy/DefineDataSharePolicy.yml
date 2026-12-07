@@ -770,7 +770,7 @@ defineDataSharePolicy:
     "desc": "$RUNCONTEXT$mosip data share policy",
     "is_Active": false
     }'
-   Pms_DefineDataSharePolicy_without_policyId:
+   Pms_DefineDataSharePolicy_without_policyId_Smoke:
       endPoint: /v1/policymanager/policies
       uniqueIdentifier: TC_PMS_defineDataSharePolicy_25
       description: Validate that defining a data share policy fails when the policyId is missing

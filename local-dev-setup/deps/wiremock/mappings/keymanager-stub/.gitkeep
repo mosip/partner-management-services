@@ -1,0 +1,1 @@
+# mount point for the low-mem keymanager stub (docker-compose.low-mem.yml); a bind mount cannot create it inside the read-only ./wiremock mount

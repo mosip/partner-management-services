@@ -1,0 +1,22 @@
+{
+  "id": "5b1c2a10-0002-4a00-8000-000000000001",
+  "name": "notifier-email-send",
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/notifier/email/send"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "id": null,
+      "version": null,
+      "responsetime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+      "response": {
+        "status": "success",
+        "message": "LOCAL STUB: email accepted, nothing is sent"
+      },
+      "errors": []
+    }
+  }
+}

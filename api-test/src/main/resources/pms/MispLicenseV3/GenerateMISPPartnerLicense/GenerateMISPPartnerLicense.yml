@@ -125,7 +125,7 @@ GenerateMISPPartnerLicense:
         "partnerId": "$ID:MISPPartnerRegistration_For_Without_PolicyId_Smoke_Sid_partnerId$",
         "status": "ACTIVE"
 }'
-   Pms_GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_sid:
+   Pms_GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_Smoke_sid:
       endPoint: /v1/partnermanager/misp-licenses
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicense_07
       description: Validate that posting a new MISP partner license for a partner that already has an active license deactivates the old one and activates the new one
@@ -170,7 +170,7 @@ GenerateMISPPartnerLicense:
       }
       ]
 }'
-   Pms_GenerateMISPPartnerLicense_For_DBValidator_Only_sid:
+   Pms_GenerateMISPPartnerLicense_For_DBValidator_Only_Smoke_sid:
       endPoint: /v1/partnermanager/misp-licenses
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicense_09
       description: Generate a dedicated MISP partner license for TC_PMS_DBValidator_07
@@ -183,12 +183,12 @@ GenerateMISPPartnerLicense:
         "id": "mosip.pms.misp.generate.license.post",
         "version": "1.0",
         "requestTime": "$TIMESTAMP$",
-        "partnerId": "$ID:MISPPartnerRegistration_For_DBValidator_Only_sid_partnerId$",
+        "partnerId": "$ID:MISPPartnerRegistration_For_DBValidator_Only_Smoke_sid_partnerId$",
         "policyId": "$ID:DefineMISPPolicy_All_Valid_Smoke_pms_sid_id$",
         "licenseKeyName": "$LICENSE_KEY_NAME$",
         "expiryDate": "$EXPIRYDATE$"
 }'
       output: '{
-        "partnerId": "$ID:MISPPartnerRegistration_For_DBValidator_Only_sid_partnerId$",
+        "partnerId": "$ID:MISPPartnerRegistration_For_DBValidator_Only_Smoke_sid_partnerId$",
         "status": "ACTIVE"
 }'

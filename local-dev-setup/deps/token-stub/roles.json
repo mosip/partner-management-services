@@ -1,0 +1,25 @@
+{
+  "_comment": "LOCAL-ONLY realm roles served by GET /auth/admin/realms/<realm>/roles; test-only, never deploy.",
+  "roles": [
+    "PARTNER_ADMIN",
+    "POLICYMANAGER",
+    "PARTNER",
+    "AUTH_PARTNER",
+    "CREDENTIAL_PARTNER",
+    "ABIS_PARTNER",
+    "SDK_PARTNER",
+    "ONLINE_VERIFICATION_PARTNER",
+    "MANUAL_ADJUDICATION",
+    "MISP_PARTNER",
+    "DEVICE_PROVIDER",
+    "FTM_PROVIDER",
+    "PMS_USER",
+    "RESIDENT",
+    "CREDENTIAL_REQUEST",
+    "KEY_MAKER",
+    "GLOBAL_ADMIN",
+    "ZONAL_ADMIN",
+    "INDIVIDUAL",
+    "ID_AUTHENTICATION"
+  ]
+}

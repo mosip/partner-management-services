@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.test.partner.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -19,9 +25,9 @@ import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -46,7 +52,7 @@ public class UserControllerTest {
     @Autowired
     private MockMvc mockMvc;
     
-    @MockBean
+    @MockitoBean
     UserManagementService userManagementService;    
 
 	@Autowired
@@ -61,7 +67,7 @@ public class UserControllerTest {
     	MosipUserDto response = new MosipUserDto();
 		Mockito.when(userManagementService.registerUser(Mockito.any())).thenReturn(response);
 		RequestWrapper<UserRegistrationRequestDto> request = createRequest();
-		mockMvc.perform(post("/users").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(post("/v1/partnermanager/users").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
     }
 
@@ -87,7 +93,7 @@ public class UserControllerTest {
 		UserDetailsDto userDetailsDto = new UserDetailsDto();
 		responseWrapper.setResponse(userDetailsDto);
 		Mockito.when(userManagementService.saveUserConsent()).thenReturn(responseWrapper);
-		mockMvc.perform(post("/users/user-consent").with(csrf()).contentType(MediaType.APPLICATION_JSON))
+		mockMvc.perform(post("/v1/partnermanager/users/user-consent").with(csrf()).contentType(MediaType.APPLICATION_JSON))
 				.andExpect(status().isOk());
 	}
 
@@ -98,14 +104,14 @@ public class UserControllerTest {
 		UserDetailsDto userDetailsDto = new UserDetailsDto();
 		responseWrapper.setResponse(userDetailsDto);
 		Mockito.when(userManagementService.isUserConsentGiven()).thenReturn(responseWrapper);
-		mockMvc.perform(get("/users/user-consent").contentType(MediaType.APPLICATION_JSON_VALUE))
+		mockMvc.perform(get("/v1/partnermanager/users/user-consent").contentType(MediaType.APPLICATION_JSON_VALUE))
 				.andExpect(status().isOk());
 	}
 
 	@Test
 	@WithMockUser(roles = {"AUTH_PARTNER"})
 	public void getConfigValuesTest() throws Exception {
-		mockMvc.perform(get("/system-config").contentType(MediaType.APPLICATION_JSON_VALUE))
+		mockMvc.perform(get("/v1/partnermanager/system-config").contentType(MediaType.APPLICATION_JSON_VALUE))
 				.andExpect(status().isOk());
 	}
 
@@ -124,7 +130,7 @@ public class UserControllerTest {
 		responseWrapper.setResponse(notificationsSeenResponseDto);
 
 		Mockito.when(userManagementService.updateNotificationsSeenTimestamp(Mockito.anyString(), Mockito.any())).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.put("/users/test123/notifications-seen-timestamp").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.put("/v1/partnermanager/users/test123/notifications-seen-timestamp").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper))).andExpect(status().isOk());
 	}
 
@@ -140,7 +146,7 @@ public class UserControllerTest {
 		responseWrapper.setResponse(notificationsSeenResponseDto);
 
 		Mockito.when(userManagementService.updateNotificationsSeenTimestamp(Mockito.anyString(), Mockito.any())).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.put("/users/test123/notifications-seen-timestamp").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.put("/v1/partnermanager/users/test123/notifications-seen-timestamp").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper))).andExpect(status().isOk());
 	}
 
@@ -152,7 +158,7 @@ public class UserControllerTest {
 		responseWrapper.setResponse(notificationsSeenResponseDto);
 
 		Mockito.when(userManagementService.updateNotificationsSeenTimestamp(Mockito.anyString(), Mockito.any())).thenReturn(responseWrapper);
-		mockMvc.perform(get("/users/test123/notifications-seen-timestamp").contentType(MediaType.APPLICATION_JSON_VALUE))
+		mockMvc.perform(get("/v1/partnermanager/users/test123/notifications-seen-timestamp").contentType(MediaType.APPLICATION_JSON_VALUE))
 				.andExpect(status().isOk());
 	}
 }

@@ -1,0 +1,26 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
+package io.mosip.pms.policy.dto;
+
+import lombok.Data;
+import java.util.Date;
+
+@Data
+public class PolicyFilterDto {
+
+    private String policyId;
+
+    private String policyType;
+
+    private String policyName;
+
+    private String policyDescription;
+
+    private String policyGroupName;
+
+    private String status;
+}

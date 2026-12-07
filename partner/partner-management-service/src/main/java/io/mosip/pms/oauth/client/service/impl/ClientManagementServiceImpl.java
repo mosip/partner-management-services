@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.oauth.client.service.impl;
 
 import java.security.PublicKey;
@@ -913,6 +919,16 @@ public class ClientManagementServiceImpl implements ClientManagementService {
 			clientDetail.setName(clientName);
 			publishClientData(processedClientDetail.getPartner(), processedClientDetail.getPolicy(), clientDetail);
 			clientDetailRepository.save(clientDetail);
+			try {
+				auditUtil.setAuditRequestDto(ClientServiceAuditEnum.CREATE_CLIENT_SUCCESS, request.getName(),
+						clientDetail.getId());
+			} catch (Exception auditEx) {
+				// the client is already created; an audit failure must not turn the create into a failure
+				LOGGER.debug("sessionId", "idType", "id", auditEx.getStackTrace());
+				LOGGER.error("sessionId", "idType", "id",
+						"In createOIDCClientV2 method of ClientManagementServiceImpl - success audit failed: "
+								+ auditEx.getMessage());
+			}
 
 			ClientDetailResponse response = new ClientDetailResponse();
 			response.setClientId(clientDetail.getId());

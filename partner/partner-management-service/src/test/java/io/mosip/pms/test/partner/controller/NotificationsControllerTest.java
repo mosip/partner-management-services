@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.test.partner.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,9 +23,9 @@ import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -47,7 +53,7 @@ public class NotificationsControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     NotificationsService notificationsService;
 
     @Value("${mosip.pms.api.id.dismiss.notification.patch}")
@@ -66,7 +72,7 @@ public class NotificationsControllerTest {
 
         Mockito.when(notificationsService.getNotifications(pageNo, pageSize, filterDto))
                 .thenReturn(responseWrapper);
-        mockMvc.perform(MockMvcRequestBuilders.get("/notifications")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/notifications")
                         .param("pageNo", String.valueOf(pageNo))
                         .param("pageSize", String.valueOf(pageSize))
                         .param("notificationStatus", "active")
@@ -98,7 +104,7 @@ public class NotificationsControllerTest {
 
         Mockito.when(notificationsService.getNotifications(pageNo, pageSize, filterDto))
                 .thenReturn(responseWrapper);
-        mockMvc.perform(MockMvcRequestBuilders.get("/notifications")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/notifications")
                         .param("pageNo", String.valueOf(pageNo))
                         .param("pageSize", String.valueOf(pageSize)))
                 .andExpect(MockMvcResultMatchers.status().isOk());
@@ -110,7 +116,7 @@ public class NotificationsControllerTest {
         ResponseWrapperV2<PageResponseV2Dto<NotificationsResponseDto>> responseWrapper = new ResponseWrapperV2<>();
         Mockito.when(notificationsService.getNotifications(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(NotificationsFilterDto.class)))
                 .thenReturn(responseWrapper);
-        mockMvc.perform(MockMvcRequestBuilders.get("/notifications")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/notifications")
                         .param("mispLicenseKeyName", "testKey"))
                 .andExpect(MockMvcResultMatchers.status().isOk());
     }
@@ -121,7 +127,7 @@ public class NotificationsControllerTest {
         ResponseWrapperV2<PageResponseV2Dto<NotificationsResponseDto>> responseWrapper = new ResponseWrapperV2<>();
         Mockito.when(notificationsService.getNotifications(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(NotificationsFilterDto.class)))
                 .thenReturn(responseWrapper);
-        mockMvc.perform(MockMvcRequestBuilders.get("/notifications")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/notifications")
                         .param("mispPartnerId", "partner123"))
                 .andExpect(MockMvcResultMatchers.status().isOk());
     }
@@ -144,7 +150,7 @@ public class NotificationsControllerTest {
         Mockito.when(notificationsService.dismissNotification("12345", requestDto))
                 .thenReturn(responseWrapper);
 
-        mockMvc.perform(MockMvcRequestBuilders.patch("/notifications/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/notifications/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(requestWrapper))).andExpect(status().isOk());
     }
 
@@ -152,7 +158,7 @@ public class NotificationsControllerTest {
     @WithMockUser(roles = {"PARTNER_ADMIN"})
     public void getNotificationsWithVeryLargePageNoReturnsValidationError() throws Exception {
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/notifications")
+        mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/notifications")
                         .param("pageNo", "4567890908909")
                         .param("pageSize", "4")
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -180,7 +186,7 @@ public class NotificationsControllerTest {
         Mockito.when(notificationsService.dismissNotification("12345", requestDto))
                 .thenReturn(responseWrapper);
 
-        mockMvc.perform(MockMvcRequestBuilders.patch("/notifications/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+        mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/notifications/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(objectMapper.writeValueAsString(requestWrapper))).andExpect(status().isOk());
     }
 }

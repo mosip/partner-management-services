@@ -1,0 +1,72 @@
+{
+  "_comment": "LOCAL-ONLY test identities for the token stub; test-only, never deploy. Users created through the Keycloak admin API (in memory) win over these entries; rig users are matched by suffix rule and accept any non-empty password.",
+  "users": {
+    "admin": {
+      "password": "local-dummy-keycloak-admin",
+      "roles": [
+        "admin",
+        "create-realm"
+      ]
+    }
+  },
+  "suffixRules": [
+    {
+      "suffix": "111777",
+      "roles": [
+        "PARTNER_ADMIN",
+        "POLICYMANAGER"
+      ]
+    },
+    {
+      "suffix": "111999",
+      "roles": [
+        "AUTH_PARTNER"
+      ]
+    },
+    {
+      "suffix": "111666",
+      "roles": [
+        "AUTH_PARTNER"
+      ]
+    },
+    {
+      "suffix": "111998",
+      "roles": [
+        "DEVICE_PROVIDER",
+        "POLICYMANAGER"
+      ]
+    },
+    {
+      "suffix": "111994",
+      "roles": [
+        "DEVICE_PROVIDER"
+      ]
+    },
+    {
+      "suffix": "111997",
+      "roles": []
+    },
+    {
+      "suffix": "220005",
+      "roles": []
+    },
+    {
+      "suffix": "111992",
+      "roles": []
+    },
+    {
+      "suffix": "111887",
+      "roles": []
+    },
+    {
+      "suffix": "globaladmin",
+      "roles": []
+    },
+    {
+      "suffix": "111888",
+      "roles": [
+        "FTM_PROVIDER"
+      ]
+    }
+  ]
+}

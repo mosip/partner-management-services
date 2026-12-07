@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.test.config;
 
 
@@ -20,7 +26,8 @@ import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
 
 @Configuration
 public class TestConfig {
-	@Bean
+	// "restTemplate" stands in for the auth adapter bean of that name (excluded from the test classpath)
+	@Bean(name = { "restTemplateConfig", "restTemplate" })
 	public RestTemplate restTemplateConfig()
 			throws KeyManagementException, NoSuchAlgorithmException, KeyStoreException {
 

@@ -1,5 +1,13 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.test.device.controller;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -27,9 +35,9 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -61,8 +69,9 @@ import io.mosip.pms.device.util.AuditUtil;
 @SpringBootTest
 @AutoConfigureMockMvc
 @EnableWebMvc
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class FTPChipDetailControllerTest {
-	@MockBean
+	@MockitoBean
 	private FTPChipDetailServiceImpl ftpChipDetailServiceImpl;
 	
 	@Mock
@@ -78,7 +87,7 @@ public class FTPChipDetailControllerTest {
 	@Qualifier("selfTokenRestTemplate")
 	private RestTemplate restTemplate;
     
-    @MockBean
+    @MockitoBean
 	AuditUtil auditUtil;
 	
 	 @Before
@@ -278,7 +287,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void createFTPChipDetailTest() throws Exception {
 		   RequestWrapper<FtpChipDetailDto> request = createRequest(true);
-		   mockMvc.perform(post("/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		   mockMvc.perform(post("/v1/partnermanager/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	   }
 	   
@@ -286,7 +295,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void createFTPChipDetailTest_01() throws Exception {
 		   RequestWrapper<FtpChipDetailDto> request = createRequest(false);
-		   mockMvc.perform(post("/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		   mockMvc.perform(post("/v1/partnermanager/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	   }
 	   
@@ -294,7 +303,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void updateFTPDetailsTest() throws Exception {
 	    	RequestWrapper<FtpChipDetailUpdateDto> request = updateRequest(true);
-	    	mockMvc.perform(put("/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(put("/v1/partnermanager/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	    }
 	   
@@ -302,7 +311,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void updateFTPDetailsTest_01() throws Exception {
 	    	RequestWrapper<FtpChipDetailUpdateDto> request = updateRequest(false);
-	    	mockMvc.perform(put("/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(put("/v1/partnermanager/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	    }
 	   
@@ -310,7 +319,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void approveFTPChipDetailsTest() throws JsonProcessingException, Exception {
 	    	RequestWrapper<FtpChipDetailStatusDto> createrequest=approvalRequest(true);
-	    	mockMvc.perform(MockMvcRequestBuilders.patch("/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(createrequest))).andExpect(status().isOk());  
 	   }
 	   
@@ -318,7 +327,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void approveFTPChipDetailsTest_01() throws JsonProcessingException, Exception {
 	    	RequestWrapper<FtpChipDetailStatusDto> createrequest=approvalRequest(false);
-	    	mockMvc.perform(MockMvcRequestBuilders.patch("/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/ftpchipdetail").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(createrequest))).andExpect(status().isOk());  
 	   }
 	   
@@ -326,7 +335,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void FTPChipDetailsSearchTest() throws JsonProcessingException, Exception {
 	    	RequestWrapper<DeviceSearchDto> request = searchRequest();
-	    	mockMvc.perform(MockMvcRequestBuilders.post("/ftpchipdetail/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/ftpchipdetail/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	    }
 	    
@@ -334,7 +343,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void regFTPChipDetailsSearchTest() throws JsonProcessingException, Exception {
 	    	RequestWrapper<DeviceSearchDto> request = RegSearchRequest();
-	    	mockMvc.perform(MockMvcRequestBuilders.post("/ftpchipdetail/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/ftpchipdetail/search").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	    }
 	    
@@ -342,7 +351,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void uploadPartnerCertificateTest() throws JsonProcessingException, Exception {
 	    	RequestWrapper<FtpChipCertificateRequestDto> request = uploadRequest(true);
-	    	mockMvc.perform(MockMvcRequestBuilders.post("/ftpchipdetail/uploadcertificate").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/ftpchipdetail/uploadcertificate").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	    }
 	    
@@ -350,7 +359,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void uploadPartnerCertificateTest_01() throws JsonProcessingException, Exception {
 	    	RequestWrapper<FtpChipCertificateRequestDto> request = uploadRequest(false);
-	    	mockMvc.perform(MockMvcRequestBuilders.post("/ftpchipdetail/uploadcertificate").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/ftpchipdetail/uploadcertificate").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	    }
 	    
@@ -358,7 +367,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void getPartnerCertificateTest() throws JsonProcessingException, Exception {
 	    	RequestWrapper<FtpChipCertDownloadRequestDto> request = getRequest(true);
-	    	mockMvc.perform(MockMvcRequestBuilders.get("/ftpchipdetail/getPartnerCertificate/1234").contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/ftpchipdetail/getPartnerCertificate/1234").contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	    }
 	    
@@ -366,7 +375,7 @@ public class FTPChipDetailControllerTest {
 	    @WithMockUser(roles = {"PARTNER_ADMIN"})
 	    public void getPartnerCertificateTest_01() throws JsonProcessingException, Exception {
 	    	RequestWrapper<FtpChipCertDownloadRequestDto> request = getRequest(false);
-	    	mockMvc.perform(MockMvcRequestBuilders.get("/ftpchipdetail/getPartnerCertificate/1234").contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/ftpchipdetail/getPartnerCertificate/1234").contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	    }
 	    
@@ -379,7 +388,7 @@ public class FTPChipDetailControllerTest {
 	    	ftpChipDetailResponse.setFtpChipDetailId("1234");
 	    	Mockito.when(ftpChipDetaillService.getFtpChipDeatils(Mockito.anyString())).thenReturn(ftpChipDetailResponse);
 	    	Mockito.when(ftpChipDetailServiceImpl.getFtpChipDeatils(Mockito.anyString())).thenReturn(ftpChipDetailResponse);
-	    	mockMvc.perform(MockMvcRequestBuilders.get("/ftpchipdetail/getPartnerCertificate/1234").contentType(MediaType.APPLICATION_JSON_VALUE)
+	    	mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/ftpchipdetail/getPartnerCertificate/1234").contentType(MediaType.APPLICATION_JSON_VALUE)
 	                .content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	    }
 
@@ -394,7 +403,7 @@ public class FTPChipDetailControllerTest {
 			FtmDetailResponseDto ftmDetailResponseDto = new FtmDetailResponseDto();
 			responseWrapper.setResponse(ftmDetailResponseDto);
 			Mockito.when(ftpChipDetaillService.deactivateFtm(Mockito.any(), Mockito.any())).thenReturn(responseWrapper);
-			mockMvc.perform(MockMvcRequestBuilders.patch("/ftpchipdetail/1232").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+			mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/ftpchipdetail/1232").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 					.content(objectMapper.writeValueAsString(requestWrapper))).andExpect(status().isOk());
 		}
 
@@ -405,7 +414,7 @@ public class FTPChipDetailControllerTest {
 		FtmCertificateDownloadResponseDto ftmCertificateDownloadResponseDto = new FtmCertificateDownloadResponseDto();
 		responseWrapper.setResponse(ftmCertificateDownloadResponseDto);
 		Mockito.when(ftpChipDetaillService.getFtmCertificateData(Mockito.any())).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/ftpchipdetail/1234/certificate-data")).andExpect(MockMvcResultMatchers.status().isOk());
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/ftpchipdetail/1234/certificate-data")).andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
 	@Test
@@ -420,7 +429,7 @@ public class FTPChipDetailControllerTest {
 
 		Mockito.when(ftpChipDetailServiceImpl.getPartnersFtmChipDetails(sortFieldName, sortType, pageNo, pageSize, filterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/ftpchipdetail/v2")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/ftpchipdetail/v2")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -446,7 +455,7 @@ public class FTPChipDetailControllerTest {
 
 		Mockito.when(ftpChipDetailServiceImpl.getPartnersFtmChipDetails(sortFieldName, sortType, pageNo, pageSize, filterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/ftpchipdetail/v2")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/ftpchipdetail/v2")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -463,7 +472,7 @@ public class FTPChipDetailControllerTest {
 		ftmChipDetailsDtoList.add(ftmChipDetailsDto);
 		responseWrapper.setResponse(ftmChipDetailsDtoList);
 		Mockito.when(ftpChipDetaillService.ftmChipDetail(any())).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/ftpchipdetail")).
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/ftpchipdetail")).
 				andExpect(MockMvcResultMatchers.status().isOk());
 	}
 }

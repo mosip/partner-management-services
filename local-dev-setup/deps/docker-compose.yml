@@ -1,0 +1,252 @@
+# Local-only dependency stack for partner-management-service (MOSIP-45836).
+# Start through run-local.sh / run-local.bat; do not use for any real environment.
+# Every published port is bound to 127.0.0.1. All passwords below are local-dummy test values.
+name: pms-local
+
+services:
+
+  postgres:
+    image: postgres:18.7-bookworm
+    ports:
+      - "127.0.0.1:${DB_PORT:-5455}:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dummy-postgres}
+      DBUSER_PWD: ${DBUSER_PWD:-local-dummy-dbuser}
+      KM_STATIC_SEED: ${KM_STATIC_SEED:-true}
+    volumes:
+      # PG18 image keeps the cluster below /var/lib/postgresql (version subdirectory)
+      - pgdata:/var/lib/postgresql
+      - ./db/init.sh:/docker-entrypoint-initdb.d/00-init.sh:ro
+      - ../../db_scripts/mosip_pms:/pms-db:ro
+      - ./db:/local-db:ro
+    healthcheck:
+      # ready only after init (mosip_pms seeded); the temporary init server has no TCP listener
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready -h 127.0.0.1 -U postgres &&
+          PGPASSWORD="$$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U postgres -d mosip_pms -tAc
+          'select 1 from pms.partner_type limit 1' | grep -q 1
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    mem_limit: 384m
+
+  config-server:
+    image: mosipid/config-server:1.1.2
+    ports:
+      - "127.0.0.1:${CONFIG_PORT:-51000}:51000"
+    volumes:
+      # bundled config, read-only; edit ./mosip-config for local overrides
+      - ./mosip-config:/mosip-config:ro
+    environment:
+      SPRING_PROFILES_ACTIVE: native
+      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/mosip-config
+      SPRING_CLOUD_CONFIG_SERVER_ACCEPT_EMPTY: "true"
+      SPRING_CLOUD_CONFIG_SERVER_GIT_FORCE_PULL: "false"
+      SPRING_CLOUD_CONFIG_SERVER_GIT_CLONEONSTART: "false"
+      SPRING_CLOUD_CONFIG_SERVER_GIT_REFRESHRATE: "0"
+      SERVER_PORT: "51000"
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "*"
+      MANAGEMENT_SECURITY_ENABLED: "false"
+      SPRING_SECURITY_ENABLED: "false"
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    healthcheck:
+      # actuator/health is 404 in this image; the config endpoint proves the server is ready
+      test: ["CMD-SHELL", "curl -f http://localhost:51000/config/application/default || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 384m
+
+  token-stub:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["node", "server.js"]
+    environment:
+      PORT: "8080"
+      KEYS_DIR: /keys
+    volumes:
+      - ./token-stub:/app:ro
+      - ./keys:/keys:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    depends_on:
+      config-server:
+        condition: service_healthy
+    mem_limit: 96m
+
+  mock-service:
+    image: wiremock/wiremock:3.9.1
+    ports:
+      - "127.0.0.1:${MOCK_PORT:-8090}:8080"
+    # stubs under ./wiremock/mappings (+ __files); /auth and /v1/authmanager are proxied to token-stub
+    command: ["--global-response-templating", "--no-request-journal", "--disable-banner"]
+    volumes:
+      - ./wiremock:/home/wiremock:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      JAVA_OPTS: -Xmx256m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/__admin/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    depends_on:
+      config-server:
+        condition: service_healthy
+      token-stub:
+        condition: service_healthy
+    mem_limit: 384m
+
+  websub-stub:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["node", "hub.js"]
+    ports:
+      - "127.0.0.1:${WEBSUB_PORT:-9191}:8080"
+    environment:
+      PORT: "8080"
+      # plays the IDA subscriber: writes the published PMS events into mosip_ida (local-dummy password, see postgres above)
+      PG_HOST: postgres
+      PG_PASSWORD: ${POSTGRES_PASSWORD:-local-dummy-postgres}
+      PG_DATABASE: mosip_ida
+    volumes:
+      - ./websub-stub:/app:ro
+      - ./pg-lite:/pglib:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    depends_on:
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    mem_limit: 64m
+
+  # kernel-auditmanager stand-in: WireMock proxies POST /v1/auditmanager/audits here; rows go to mosip_audit.audit.app_audit_log.
+  audit-stub:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["node", "server.js"]
+    environment:
+      PORT: "8080"
+      PG_HOST: postgres
+      PG_PASSWORD: ${POSTGRES_PASSWORD:-local-dummy-postgres}
+      PG_DATABASE: mosip_audit
+    volumes:
+      - ./audit-stub:/app:ro
+      - ./pg-lite:/pglib:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 64m
+
+  # Real Key Manager (full mode only). keymanager/bootstrap.sh starts the jar (filter_disable=true via -D, this JVM only),
+  # generates the ROOT and PMS master keys and writes .km-ready. The port is published on 127.0.0.1 only.
+  keymanager:
+    profiles: ["full"]
+    image: mosipid/kernel-keymanager-service:${KEYMANAGER_TAG:-1.3.0}
+    ports:
+      - "127.0.0.1:${KEYMANAGER_PORT:-8088}:8088"
+    environment:
+      SPRING_CLOUD_CONFIG_LABEL: develop
+      KM_URL: http://127.0.0.1:8088
+      # true (default): committed test-only keystore + static keymgr seed (see ./keys/README.md); false: fresh keystore
+      KM_STATIC_SEED: ${KM_STATIC_SEED:-true}
+      MOCK_URL: http://mock-service:8080
+      JAVA_TOOL_OPTIONS: -Xmx640m
+    entrypoint: ["/bin/bash", "/bootstrap/bootstrap.sh"]
+    volumes:
+      - ../../.local/keymanager:/home/mosip/keys
+      - ./keymanager:/bootstrap:ro
+      # committed TEST-ONLY keystore, paired with db/keymgr-dml/keymgr-static-seed.sql; bootstrap.sh copies it to the
+      # writable keys dir on first start (Key Manager writes new keys into its keystore, the committed file stays clean)
+      - ./keys/TEST-ONLY-pms-keymanager-ks.p12:/keystore-seed/TEST-ONLY-pms-keymanager-ks.p12:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /home/mosip/keys/.km-ready && curl -f http://localhost:8088/v1/keymanager/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 300s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      mock-service:
+        condition: service_healthy
+    mem_limit: 1g
+
+  # PMS itself as a container (run-local docker); on the host, run-local start runs the JVM instead.
+  pms:
+    profiles: ["docker"]
+    image: pms-local:dev
+    build:
+      context: ../../partner/partner-management-service
+      dockerfile: Dockerfile
+      args:
+        spring_config_url: http://config-server:51000/config
+        active_profile: default
+        spring_config_label: develop
+    ports:
+      - "127.0.0.1:${PORT:-9109}:9109"
+    environment:
+      MOSIP_KERNEL_AUTHMANAGER_URL: http://mock-service:8080
+      MOSIP_KERNEL_MASTERDATA_URL: http://mock-service:8080
+      MOSIP_KERNEL_KEYMANAGER_URL: http://keymanager:8088
+      MOSIP_KERNEL_AUDITMANAGER_URL: http://mock-service:8080
+      MOSIP_KERNEL_NOTIFICATION_URL: http://mock-service:8080
+      MOSIP_DATASHARE_URL: http://mock-service:8080
+      MOSIP_WEBSUB_URL: http://websub-stub:8080
+      MOSIP_ESIGNET_SERVICE_URL: http://mock-service:8080
+      MOSIP_API_INTERNAL_URL: http://mock-service:8080
+      KEYCLOAK_INTERNAL_URL: http://mock-service:8080
+      KEYCLOAK_EXTERNAL_URL: http://localhost:${MOCK_PORT:-8090}
+      # env wins over the served config (override-system-properties=false): point the DB at the postgres service
+      MOSIP_DATABASE_HOSTNAME_OVERRIDE: postgres
+      MOSIP_DATABASE_PORT_OVERRIDE: "5432"
+      JAVA_TOOL_OPTIONS: -Xmx768m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:9109/v1/partnermanager/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      mock-service:
+        condition: service_healthy
+      websub-stub:
+        condition: service_healthy
+      keymanager:
+        condition: service_healthy
+        required: false
+    mem_limit: 1200m
+
+volumes:
+  pgdata:

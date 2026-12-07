@@ -1,8 +1,16 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.test.partner.service.impl;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.mosip.kernel.openid.bridge.model.AuthUserDetails;
+import io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails;
 import io.mosip.pms.common.constant.PartnerConstants;
 import io.mosip.pms.common.dto.DismissNotificationRequestDto;
 import io.mosip.pms.common.dto.DismissNotificationResponseDto;
@@ -25,9 +33,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -58,13 +66,14 @@ import static org.mockito.Mockito.when;
 @RunWith(SpringRunner.class)
 @AutoConfigureMockMvc
 @Import(TestSecurityConfig.class)
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class NotificationsServiceImplTest {
 
     @Spy
     @InjectMocks
     private NotificationsServiceImpl notificationsServiceImpl;
 
-    @MockBean
+    @MockitoBean
     private UserManagementService userManagementService;
 
     @Mock
@@ -95,7 +104,7 @@ public class NotificationsServiceImplTest {
 
     @Test
     public void getNotificationsTest1() throws Exception {
-        io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+        io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
         AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
         Collection<GrantedAuthority> newAuthorities = List.of(
                 new SimpleGrantedAuthority("PARTNER_ADMIN")
@@ -160,7 +169,7 @@ public class NotificationsServiceImplTest {
 
     @Test
     public void getNotificationsTest2() throws Exception {
-        io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+        io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
         AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
         Collection<GrantedAuthority> newAuthorities = List.of(
                 new SimpleGrantedAuthority("AUTH_PARTNER")
@@ -240,7 +249,7 @@ public class NotificationsServiceImplTest {
 
     @Test
     public void getNotificationsTest4() throws Exception {
-        io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+        io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
         AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
         Collection<GrantedAuthority> newAuthorities = List.of(
                 new SimpleGrantedAuthority("AUTH_PARTNER")
@@ -264,7 +273,7 @@ public class NotificationsServiceImplTest {
 
     @Test
     public void getNotificationsTest5() throws Exception {
-        io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+        io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
         AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
         Collection<GrantedAuthority> newAuthorities = List.of(
                 new SimpleGrantedAuthority("DEVICE_PROVIDER")
@@ -317,7 +326,7 @@ public class NotificationsServiceImplTest {
 
     @Test
     public void getNotificationsTest6() throws Exception {
-        io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+        io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
         AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
         Collection<GrantedAuthority> newAuthorities = List.of(
                 new SimpleGrantedAuthority("FTM_PROVIDER")
@@ -378,7 +387,7 @@ public class NotificationsServiceImplTest {
         Optional<NotificationEntity> optionalEntity = Optional.of(notificationEntity);
         when(notificationServiceRepository.findById(anyString())).thenReturn(optionalEntity);
 
-        io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+        io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
         AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
         Collection<GrantedAuthority> newAuthorities = List.of(
                 new SimpleGrantedAuthority("Auth_Partner")
@@ -446,7 +455,7 @@ public class NotificationsServiceImplTest {
         Optional<NotificationEntity> optionalEntity = Optional.of(notificationEntity);
         when(notificationServiceRepository.findById(anyString())).thenReturn(optionalEntity);
 
-        io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+        io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
         AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
         Collection<GrantedAuthority> newAuthorities = List.of(
                 new SimpleGrantedAuthority("Auth_Partner")
@@ -525,8 +534,8 @@ public class NotificationsServiceImplTest {
         assertNull(responseDto.getNotificationDetails());
     }
 
-    private io.mosip.kernel.openid.bridge.model.MosipUserDto getMosipUserDto() {
-        io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = new io.mosip.kernel.openid.bridge.model.MosipUserDto();
+    private io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto getMosipUserDto() {
+        io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = new io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto();
         mosipUserDto.setUserId("123");
         mosipUserDto.setMail("abc@gmail.com");
         return mosipUserDto;

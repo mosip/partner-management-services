@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.common.util;
 
 import java.io.IOException;
@@ -12,6 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import javax.net.ssl.SSLContext;
+
 
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
@@ -349,7 +356,7 @@ public class RestUtil {
 		HttpClientBuilder httpClientBuilder = HttpClients.custom()
 				.setConnectionManager(connectionManager);
 		requestFactory.setHttpClient(httpClientBuilder.build());
-		return new RestTemplate(requestFactory);
+		return Jackson2RestTemplateSupport.useJackson2(new RestTemplate(requestFactory));
 	}
 
 	/**
@@ -371,7 +378,7 @@ public class RestUtil {
 			try {
 				HttpEntity<Object> httpEntity =new HttpEntity<Object> (requestType);
 				HttpHeaders httpHeader = httpEntity.getHeaders();
-				Iterator<String> iterator = httpHeader.keySet().iterator();
+				Iterator<String> iterator = httpHeader.headerNames().iterator();
 				while (iterator.hasNext()) {
 					String key = iterator.next();
 					if (!(headers.containsKey("Content-Type") && key.equals("Content-Type"))) {
