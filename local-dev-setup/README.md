@@ -32,8 +32,8 @@ without it the wrapper exits 2.
 
 | Command | What it does |
 |---------|--------------|
-| `init` | checks JDK 21 / Maven 3.9 / Docker, writes `.local/testrig/local.env`, builds the `partner` reactor (tests skipped) |
-| `start [--low-mem]` | starts the dependency containers, waits for them to be healthy, launches the PMS JVM, waits for `/v1/partnermanager/actuator/health` UP, registers the WireMock ingress, prints endpoints. No-op if PMS already runs. |
+| `init` | checks JDK 21 / Maven 3.9 / Docker, writes `.local/testrig/local.env`, builds the `partner` reactor with `mvn clean install` (tests skipped; `clean` removes jars of older versions) |
+| `start [--low-mem]` | starts the dependency containers, waits for them to be healthy, launches the PMS JVM, waits for `/v1/partnermanager/actuator/health` UP, registers the WireMock ingress, prints endpoints. No-op if PMS already runs. Refuses to start (exit 2) when the PMS jar is not `partner-management-service-<reactor version>.jar` (stale or several jars in `target/`) or when a file under `partner/*/src` or a `partner` pom is newer than the jar: run `init` to rebuild. `PMS_JAR` skips these checks. |
 | `smoke` | HTTP checks: health, Swagger UI, both api-docs, policy groups with admin token (200), without token (401), with FTM token (403), partners list has the seeded partner, no `UnknownHost` / `Connection refused` in the PMS log |
 | `check [--live]` | static checks of the setup, no stack needed (`local-dev-setup/tests/check-setup.sh`): published ports bound to `127.0.0.1`, config server mounts the bundled `mosip-config` with the two PMS files, the postgres init creates `mosip_pms`, `mosip_keymgr`, `mosip_ida`, `mosip_audit`, README facts. `--live` also queries a running stack (the four databases, PMS keys on the config server) and skips those checks with a message when it is down. Exit 0 all passed, 1 a check failed |
 | `test [smoke\|smokeAndRegression]` | runs the API TestRig (default `smoke`); builds `api-test` first if its jar is missing |

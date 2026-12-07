@@ -36,6 +36,14 @@ Keys that do not exist upstream are added at the end of the file, each with its 
 Values are test-only and start with `local-dummy-` or `local-test-only`. No environment host name (the cluster domain suffix) remains in a
 non-comment line.
 
+## Boot 4 follow-up for mosip-config (MOSIP-45835)
+
+mosip-config itself is not changed by this task. Apply to the upstream files when PMS is released on Spring Boot 4:
+
+* `application-default.properties`: inline `server.max-http-request-header-size=10000000` (it referenced `server.max-http-header-size`), then remove `server.max-http-header-size` and its comment; `management.endpoint.metrics.enabled` and `management.endpoint.prometheus.enabled` become `.access=unrestricted`; remove `management.metrics.export.prometheus.enabled`. Keep `spring.mvc.pathmatch.matching-strategy=ANT_PATH_MATCHER` (kernel AuthFilter).
+* `partner-management-default.properties`: remove `spring.datasource.initialization-mode`.
+* Optional: `spring.http.converters.preferred-json-mapper=jackson2` (PMS already ships it in its own `bootstrap.properties`).
+
 ## Refreshing
 
 See [README.md](README.md).

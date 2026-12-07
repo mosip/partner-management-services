@@ -24,9 +24,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.ClassPathBeanDefinitionScanner;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.support.GenericApplicationContext;
@@ -79,16 +79,16 @@ public class MergedServiceErrorResponseTest {
 	@Autowired
 	private MockMvc mockMvc;
 
-	@MockBean
+	@MockitoBean
 	private PolicyManagementService policyManagementService;
 
-	@MockBean
+	@MockitoBean
 	private PartnerService partnerService;
 
-	@MockBean
+	@MockitoBean
 	private AuditUtil policyAuditUtil;
 
-	@MockBean
+	@MockitoBean
 	private RequestValidator requestValidator;
 
 	@Autowired

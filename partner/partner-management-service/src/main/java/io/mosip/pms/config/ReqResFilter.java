@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.config;
 
 import java.io.IOException;
@@ -63,7 +69,7 @@ public class ReqResFilter implements Filter {
 				chain.doFilter(request, response);
 				return;
 			}
-			requestWrapper = new ContentCachingRequestWrapper(httpServletRequest);
+			requestWrapper = new ContentCachingRequestWrapper(httpServletRequest, 0);
 			responseWrapper = new ContentCachingResponseWrapper(httpServletResponse);
 			chain.doFilter(requestWrapper, responseWrapper);
 			responseWrapper.copyBodyToResponse();

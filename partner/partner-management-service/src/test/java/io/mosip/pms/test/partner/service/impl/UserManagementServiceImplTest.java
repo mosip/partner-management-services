@@ -1,5 +1,13 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.test.partner.service.impl;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails;
 import io.mosip.pms.common.dto.NotificationsSeenRequestDto;
 import io.mosip.pms.common.dto.NotificationsSeenResponseDto;
@@ -49,6 +57,7 @@ import static org.mockito.Mockito.when;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class UserManagementServiceImplTest {
 
 	private AuthUserDetails mockAuthUserDetails(String userId, String... authorities) {
@@ -878,8 +887,8 @@ public class UserManagementServiceImplTest {
 				response.getErrors().get(0).getErrorCode());
 	}
 
-	private io.mosip.kernel.openid.bridge.model.MosipUserDto getMosipUserDto() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = new io.mosip.kernel.openid.bridge.model.MosipUserDto();
+	private io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto getMosipUserDto() {
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = new io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto();
 		mosipUserDto.setUserId("123");
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;

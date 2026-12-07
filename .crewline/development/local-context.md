@@ -9,7 +9,7 @@ file named unless marked Inferred. A module owner reviews this draft; then copy 
 | Branches | upstream integration branch `develop` (AGENTS.md:100); this context was onboarded on `microservice-merge` | AGENTS.md, `git branch` |
 | Maven parent | `partner/pom.xml` | file |
 | Java | JDK 21 (21.0.3), Maven 3.9.6 | partner/pom.xml, AGENTS.md:45-46 |
-| Framework | Spring Boot 3.x, Hibernate/JPA on PostgreSQL (`mosip_pms` schema) | AGENTS.md:47-48 |
+| Framework | Spring Boot 4.1.2, Hibernate/JPA on PostgreSQL (`mosip_pms` schema) | AGENTS.md:47-48 |
 | Runtime config | not in this repo: `mosip-config` (`partner-management-default.properties`, `application-default.properties`) | AGENTS.md:83-86 |
 | Unit-test libraries | junit, junit-vintage-engine, mockito-core, spring-boot-starter-test | poms |
 | JaCoCo | yes | partner/pom.xml:250, partner/partner-management-service/pom.xml:229, partner/pms-common/pom.xml:90, partner/policy-management-service/pom.xml:232, partner/policy-validator/pom.xml:65 |

@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.partner.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -14,7 +20,7 @@ import io.mosip.pms.common.helper.SearchHelper;
 import io.mosip.pms.common.repository.DeviceDetailSbiRepository;
 import io.mosip.pms.common.repository.PolicyGroupRepository;
 import io.mosip.pms.common.request.dto.RequestWrapper;
-import io.mosip.kernel.openid.bridge.model.AuthUserDetails;
+import io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails;
 import io.mosip.pms.common.util.PMSLogger;
 import io.mosip.pms.common.util.UserDetailUtil;
 import io.mosip.pms.common.util.RestUtil;
@@ -527,7 +533,7 @@ public class PartnerHelper {
             Map<String, String> pathSegments = Map.of("username", partnerId);
 
             String apiUrl = UriComponentsBuilder
-                    .fromHttpUrl(Objects.requireNonNull(environment.getProperty("mosip.iam.admin-url")))
+                    .fromUriString(Objects.requireNonNull(environment.getProperty("mosip.iam.admin-url")))
                     .path(Objects.requireNonNull(environment.getProperty("mosip.iam.users-extn-url")))
                     .queryParam("username", "{username}")
                     .build()

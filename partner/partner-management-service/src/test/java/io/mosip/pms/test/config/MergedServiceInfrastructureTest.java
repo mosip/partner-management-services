@@ -137,7 +137,7 @@ public class MergedServiceInfrastructureTest {
 	@Test
 	public void policyAndPartnerInputValidatorsKeepTheirRegex() {
 		InputValidator partner = applicationContext.getBean("inputValidator", InputValidator.class);
-		// the policy controller holds its own validator (not a bean, so partner @MockBean InputValidator still works)
+		// the policy controller holds its own validator (not a bean, so partner @MockitoBean InputValidator still works)
 		Object controller = AopTestUtils.getUltimateTargetObject(applicationContext.getBean(PolicyManagementController.class));
 		InputValidator policy = (InputValidator) ReflectionTestUtils.getField(controller, "inputValidator");
 		assertEquals(1, applicationContext.getBeansOfType(InputValidator.class).size());

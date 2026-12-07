@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.common.config;
 
 import static org.junit.Assert.assertEquals;
@@ -23,7 +29,7 @@ import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.session.SessionManagementFilter;
 import org.springframework.security.web.util.matcher.AndRequestMatcher;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -180,7 +186,7 @@ public class CsrfRequestHandlerConfigTest {
 	public void adapterIgnoreListIsKept() throws Exception {
 		CsrfFilter filter = new CsrfFilter(CookieCsrfTokenRepository.withHttpOnlyFalse());
 		filter.setRequireCsrfProtectionMatcher(new AndRequestMatcher(CsrfFilter.DEFAULT_CSRF_MATCHER,
-				new NegatedRequestMatcher(new AntPathRequestMatcher("/ignored/**"))));
+				new NegatedRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/ignored/**"))));
 		filter = (CsrfFilter) postProcessor.postProcessBeforeInitialization(filter, "csrfFilter");
 
 		MockHttpServletRequest ignored = new MockHttpServletRequest("POST", "/ignored/x");

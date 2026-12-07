@@ -1,5 +1,13 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.policy.test.service;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
@@ -33,7 +41,7 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -59,6 +67,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 @RunWith(SpringRunner.class)
 @SpringBootTest
 @TestPropertySource("classpath:application.properties")
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class PolicyServiceTest {
 
 	@Autowired
@@ -75,16 +84,16 @@ public class PolicyServiceTest {
 	@Mock
 	private PartnerPolicyRepository partnerPolicyRepository;
 
-	@MockBean
+	@MockitoBean
 	private PartnerPolicyRequestRepository partnerPolicyRequestRepository;
 
-	@MockBean
+	@MockitoBean
 	private PolicySummaryRepository policySummaryRepository;
 
 	@Mock
 	private WebSubPublisher webSubPublisher;
 
-	@MockBean
+	@MockitoBean
 	private AuditUtil audit;
 
 	@Mock

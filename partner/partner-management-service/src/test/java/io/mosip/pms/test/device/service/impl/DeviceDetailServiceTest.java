@@ -1,8 +1,16 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.test.device.service.impl;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.mosip.kernel.core.http.RequestWrapper;
-import io.mosip.kernel.openid.bridge.model.AuthUserDetails;
+import io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails;
 import io.mosip.pms.common.constant.Purpose;
 import io.mosip.pms.common.dto.*;
 import io.mosip.pms.common.entity.DeviceDetailSBI;
@@ -69,6 +77,7 @@ import static org.mockito.Mockito.when;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = { PartnerManagementServiceTest.class })
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class DeviceDetailServiceTest {
 
 	@Mock
@@ -403,7 +412,7 @@ public class DeviceDetailServiceTest {
 
 	@Test
 	public void deactivateDeviceTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -432,7 +441,7 @@ public class DeviceDetailServiceTest {
 
 	@Test
 	public void deactivateDeviceTestException() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -455,7 +464,7 @@ public class DeviceDetailServiceTest {
 
 	@Test
 	public void deactivateDeviceTestException1() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -471,7 +480,7 @@ public class DeviceDetailServiceTest {
 
 	@Test
 	public void deactivateDeviceTestException2() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -497,7 +506,7 @@ public class DeviceDetailServiceTest {
 
 	@Test
 	public void deactivateDeviceTestException3() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -694,8 +703,8 @@ public class DeviceDetailServiceTest {
 		deviceDetaillService.approveOrRejectMappingDeviceToSbi("1234", requestDto);
 	}
 
-	private io.mosip.kernel.openid.bridge.model.MosipUserDto getMosipUserDto() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = new io.mosip.kernel.openid.bridge.model.MosipUserDto();
+	private io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto getMosipUserDto() {
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = new io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto();
 		mosipUserDto.setUserId("123");
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;

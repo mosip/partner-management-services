@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-- **Artifact**: `partner-management-service` (part of `io.mosip.pms:pms-parent` reactor, version `1.2.1-SNAPSHOT`)
+- **Artifact**: `partner-management-service` (part of `io.mosip.pms:pms-parent` reactor, version `1.4.0-SNAPSHOT`)
 - **Main class**: `io.mosip.pms.service.PartnerManagementService`
 - **Port**: `9109` — **servlet context**: root; API prefixes `/v1/partnermanager` (partner APIs, actuator, Swagger UI) and `/v1/policymanager` (policy APIs) from `config/PmsApiPathConfig` (`mosip.pms.partner.path-prefix`, `mosip.pms.policy.path-prefix`)
 - **Swagger**: `/v1/partnermanager/swagger-ui.html`, groups `partner` and `policy`; **actuator**: `/v1/partnermanager/actuator/...`

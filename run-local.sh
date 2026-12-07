@@ -69,11 +69,12 @@ cmd_init() {
   if [ "${SKIP_BUILD:-}" = "1" ]; then
     step "SKIP_BUILD=1: not building the PMS jars"
   else
-    step "building the partner reactor (JDK 21, tests skipped); log: .local/logs/build.log"
+    step "building the partner reactor (JDK 21, clean install, tests skipped); log: .local/logs/build.log"
     # -Dtest=none: surefire is pinned to skip=false in the poms (skipTests is ignored), and policy-validator's test
     # cannot load a resource from a path with spaces; none of the tests are needed to run the stack
+    # (surefire 3.x reads the surefire.-prefixed failIfNoSpecifiedTests, hence both spellings)
     # cd instead of -f: cmd.exe (mvn.cmd) mis-parses a quoted argument next to a quoted program path (spaces in the repo path)
-    if ! ( cd "$ROOT/partner" && run_mvn -B install -DskipTests=true -Dtest=none -DfailIfNoTests=false -DfailIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true -Dgpg.skip=true ) \
+    if ! ( cd "$ROOT/partner" && run_mvn -B clean install -DskipTests=true -Dtest=none -DfailIfNoTests=false -DfailIfNoSpecifiedTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true -Dgpg.skip=true ) \
         > "$LOCAL_DIR/logs/build.log" 2>&1 < /dev/null; then
       err "Maven build failed; last 40 lines of .local/logs/build.log:"
       tail -40 "$LOCAL_DIR/logs/build.log" >&2
@@ -119,7 +120,11 @@ need_docker_up() {
   docker_daemon_up || { err "Docker daemon not running: start Docker and try again"; exit "$RC_NOT_UP"; }
 }
 need_jar_and_keystore() {
-  pms_jar >/dev/null || { err "PMS jar not found: run 'run-local init' first"; exit "$RC_PREREQ"; }
+  local pj
+  pj="$(pms_jar)" || { err "PMS jar not found (or stale, see above): run 'run-local init' first"; exit "$RC_PREREQ"; }
+  if [ -z "${PMS_JAR:-}" ]; then
+    local newer; newer="$(stale_source "$pj")"       && { err "the PMS jar is older than $newer: run 'run-local init' to rebuild it (refusing to start a stale build)"; exit "$RC_PREREQ"; }
+  fi
   if [ "$KM_STATIC_SEED" = "true" ]; then
     [ -f "$KEYSTORE_SEED_FILE" ] || { err "committed test-only keystore missing (local-dev-setup/deps/keys/TEST-ONLY-pms-keymanager-ks.p12): restore it from git"; exit "$RC_PREREQ"; }
   else

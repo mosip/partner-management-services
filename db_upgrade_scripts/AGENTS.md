@@ -25,7 +25,7 @@ db_upgrade_scripts/
         └── {from}_to_{to}_rollback.sql
 ```
 
-Version chain currently spans `1.1.5.5` → `1.2.0.1-B1` → `1.2.0.1-B2` → `1.2.0.1-B3` → `1.2.0.1-B4` → `1.2.0.1` → `1.2.1.0` → `1.2.2.0` → `1.2.2.1` → `1.2.2.2` → `1.2.2.3` → `1.2.2.4` → `1.3.0`. Each hop has a matching `_upgrade.sql` and `_rollback.sql` pair, named exactly `{CURRENT_VERSION}_to_{UPGRADE_VERSION}_{upgrade|rollback}.sql`.
+Version chain currently spans `1.1.5.5` → `1.2.0.1-B1` → `1.2.0.1-B2` → `1.2.0.1-B3` → `1.2.0.1-B4` → `1.2.0.1` → `1.2.1.0` → `1.2.2.0` → `1.2.2.1` → `1.2.2.2` → `1.2.2.3` → `1.2.2.4` → `1.3.0` → `1.4.0`. Each hop has a matching `_upgrade.sql` and `_rollback.sql` pair, named exactly `{CURRENT_VERSION}_to_{UPGRADE_VERSION}_{upgrade|rollback}.sql`.
 
 The one exception: the `1.1.5.5_to_1.2.0.1-B1` hop also runs two one-off support scripts (`..._pms-authdevice-support.sql`, `..._pms-regdevice-support.sql`) against separate `mosip_authdevice` / `mosip_regdevice` source databases before the main upgrade script — `upgrade.sh` special-cases this hop by version number, not by any general mechanism.
 

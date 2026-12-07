@@ -245,6 +245,7 @@ services:
         condition: service_healthy
       keymanager:
         condition: service_healthy
+        required: false
     mem_limit: 1200m
 
 volumes:

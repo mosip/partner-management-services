@@ -15,7 +15,10 @@ import org.springframework.stereotype.Component;
 /**
  * Keeps the policy test support classes (their own {@code @SpringBootApplication}
  * bootstrap and test configurations in {@value #POLICY_TEST_PACKAGE_PREFIX}*)
- * out of the partner test contexts, which scan {@code io.mosip.pms.*}.
+ * out of the partner test contexts, which scan {@code io.mosip.pms.*}. It also keeps
+ * the kernel auth-adapter beans ({@value #ADAPTER_PACKAGE_PREFIX}*) out: before kernel 1.4.1 the
+ * adapter jar was excluded from the test classpath, and now that its bundle also carries
+ * {@code LoginService} it must stay on the classpath but not contribute a security chain.
  * <p>
  * Used twice: as the exclude filter of {@code PartnerManagementServiceTest}'s
  * component scan, and as a {@link TypeExcludeFilter} bean consulted by the
@@ -27,13 +30,17 @@ public class PolicyTestSupportExcludeFilter extends TypeExcludeFilter {
 	/** Package prefix of the policy test support classes. */
 	static final String POLICY_TEST_PACKAGE_PREFIX = "io.mosip.pms.policy.test.";
 
+	/** Package prefix of the kernel default auth-adapter beans. */
+	static final String ADAPTER_PACKAGE_PREFIX = "io.mosip.kernel.auth.defaultadapter.";
+
 	/**
-	 * @return true for every class in the policy test package
+	 * @return true for every class in the policy test package or the adapter package
 	 */
 	@Override
 	public boolean match(MetadataReader metadataReader, MetadataReaderFactory metadataReaderFactory)
 			throws IOException {
-		return metadataReader.getClassMetadata().getClassName().startsWith(POLICY_TEST_PACKAGE_PREFIX);
+		String className = metadataReader.getClassMetadata().getClassName();
+		return className.startsWith(POLICY_TEST_PACKAGE_PREFIX) || className.startsWith(ADAPTER_PACKAGE_PREFIX);
 	}
 
 	@Override

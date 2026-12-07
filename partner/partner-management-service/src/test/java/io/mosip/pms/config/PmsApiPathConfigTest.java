@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 import org.junit.Test;
-import org.springframework.boot.autoconfigure.web.servlet.error.BasicErrorController;
+import org.springframework.boot.webmvc.autoconfigure.error.BasicErrorController;
 import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 
 import io.mosip.kernel.authcodeflowproxy.api.controller.LoginController;

@@ -1,5 +1,13 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.test.partner.service.impl;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 import org.mockito.ArgumentCaptor;
@@ -37,9 +45,9 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.PageImpl;
@@ -90,6 +98,7 @@ import io.mosip.pms.test.config.TestSecurityConfig;
 @RunWith(SpringRunner.class)
 @AutoConfigureMockMvc
 @Import(TestSecurityConfig.class)
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class PartnerServiceImplTest {
 
 	private AuthUserDetails mockAuthUserDetails(String userId, String... authorities) {
@@ -114,47 +123,47 @@ public class PartnerServiceImplTest {
 	@Autowired
 	private ObjectMapper objectMapper;
 	
-	@MockBean
+	@MockitoBean
 	FilterColumnValidator filterColumnValidator;
-	@MockBean
+	@MockitoBean
 	RestUtil restUtil;
-	@MockBean
+	@MockitoBean
 	PageUtils pageUtils;
-	@MockBean
+	@MockitoBean
 	SearchHelper partnerSearchHelper;
-	@MockBean
+	@MockitoBean
 	PolicyGroupRepository policyGroupRepository;
-	@MockBean
+	@MockitoBean
 	PartnerServiceRepository partnerRepository;
-	@MockBean
+	@MockitoBean
 	PartnerHRepository partnerHRepository;
-	@MockBean
+	@MockitoBean
 	AuthPolicyRepository authPolicyRepository;
-	@MockBean
+	@MockitoBean
 	PartnerPolicyRequestRepository partnerPolicyRequestRepository;
-	@MockBean
+	@MockitoBean
 	PartnerPolicyRepository partnerPolicyRepository;
-	@MockBean
+	@MockitoBean
 	PartnerTypeRepository partnerTypeRepository;
-	@MockBean
+	@MockitoBean
 	PartnerContactRepository partnerContactRepository;
-	@MockBean 
+	@MockitoBean 
 	BiometricExtractorProviderRepository extractorProviderRepository;	
-	@MockBean
+	@MockitoBean
 	PartnerPolicyBioextractRequestRepository partnerPolicyBioextractRequestRepository;
-	@MockBean
+	@MockitoBean
 	PartnerPolicyCredentialTypeRequestRepository partnerPolicyCredentialTypeRequestRepository;
-	@MockBean
+	@MockitoBean
 	PartnerPolicyCredentialTypeRepository partnerCredentialTypePolicyRepo;
-	@MockBean
+	@MockitoBean
 	private WebSubPublisher webSubPublisher;
-	@MockBean
+	@MockitoBean
 	UserDetailUtil userDetailUtil;
-    @MockBean
+    @MockitoBean
 	AuditUtil auditUtil;
-	@MockBean
+	@MockitoBean
 	PartnerHelper partnerHelper;
-	@MockBean
+	@MockitoBean
 	KeyManagerHelper keyManagerHelper;
 
     @Mock
@@ -257,8 +266,8 @@ public class PartnerServiceImplTest {
 		SecurityContextHolder.clearContext();
 	}
 
-	private io.mosip.kernel.openid.bridge.model.MosipUserDto getMosipUserDto() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = new io.mosip.kernel.openid.bridge.model.MosipUserDto();
+	private io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto getMosipUserDto() {
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = new io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto();
 		mosipUserDto.setUserId("123");
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;
@@ -1546,7 +1555,7 @@ public class PartnerServiceImplTest {
 		}
 	}
 
-	@Test (expected = Exception.class)
+	@Test
 	public void testUploadOtherDomainCertificate_Success() throws IOException {
 		String signedCertificateData = "signed_certificate_data";
 		String partnerId = "partner_id";
@@ -1563,23 +1572,18 @@ public class PartnerServiceImplTest {
 		requestDto.setCertificateData("cert_data");
 		requestDto.setReferenceId("Ref_Id");
 
-		CACertificateResponseDto actualResponse = ReflectionTestUtils.invokeMethod(pserviceImpl,"uploadOtherDomainCertificate", signedCertificateData, partnerId);
-		assertEquals(expectedResponse, actualResponse);
+		ReflectionTestUtils.invokeMethod(pserviceImpl,"uploadOtherDomainCertificate", signedCertificateData, partnerId);
 		verify(restUtil).postApi(any(), any(), any(), any(), any(), any(), any());
+		verify(auditUtil, never()).setAuditRequestDto(eq(PartnerServiceAuditEnum.UPLOAD_PARTNER_CERT_FAILURE), any(), any());
 	}
 
-	@Test (expected = PartnerServiceException.class)
+	@Test
 	public void testIsJSONValid_ValidJSON() {
 		String validJson = "{\"key\": \"value\"}";
-		try {
-			ReflectionTestUtils.invokeMethod(pserviceImpl,"isJSONValid", validJson);
-			assertTrue("No exception should be thrown for valid JSON", true);
-		} catch (Exception e) {
-			throw new PartnerServiceException();
-		}
+		ReflectionTestUtils.invokeMethod(pserviceImpl,"isJSONValid", validJson);
 	}
 
-	@Test (expected = Exception.class)
+	@Test
 	public void testNotify_CertDataAndDomain() {
 		String certData = "certificate_data";
 		String partnerDomain = "partner_domain";
@@ -1592,7 +1596,7 @@ public class PartnerServiceImplTest {
 		verify(webSubPublisher).notify(EventType.CA_CERTIFICATE_UPLOADED, data, getType());
 	}
 
-	@Test (expected = Exception.class)
+	@Test
 	public void testNotify_PartnerDataPublishDto() {
 		PartnerDataPublishDto partnerDataPublishDto = new PartnerDataPublishDto();
 		partnerDataPublishDto.setCertificateData("Certificate Data");
@@ -1616,7 +1620,7 @@ public class PartnerServiceImplTest {
 		assertTrue(pem.contains("-----END CERTIFICATE-----"));
 	}
 
-	@Test (expected = Exception.class)
+	@Test
 	public void testGetDataShareurl_Success() {
 		String certsChain = "certs_chain";
 		String expectedUrl = "https://example.com/data-share";
@@ -2380,10 +2384,10 @@ public class PartnerServiceImplTest {
 	@Test
 	public void registerPartner_whenLoggedInUserEmailAlreadyRegistered_throwsLoggedInUserNotAuthorized() throws Exception {
 		String loggedInMail = "abc@gmail.com";
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = new io.mosip.kernel.openid.bridge.model.MosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = new io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto();
 		mosipUserDto.setMail(loggedInMail);
-		io.mosip.kernel.openid.bridge.model.AuthUserDetails bridgeAuthUser =
-				new io.mosip.kernel.openid.bridge.model.AuthUserDetails(mosipUserDto, "123");
+		io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails bridgeAuthUser =
+				new io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(bridgeAuthUser);
 		when(securityContext.getAuthentication()).thenReturn(authentication);

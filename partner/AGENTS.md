@@ -1,6 +1,6 @@
 # AGENTS.md — Maven Parent (`partner/`)
 
-> Multi-module Maven reactor for MOSIP Partner Management Services (JDK 21, Spring Boot 3.x, parent artifact `io.mosip.pms:pms-parent`).
+> Multi-module Maven reactor for MOSIP Partner Management Services (JDK 21, Spring Boot 4.1.2, parent artifact `io.mosip.pms:pms-parent`).
 > For **database, Helm, deploy, and performance-test** work, see the [repo root `AGENTS.md`](../AGENTS.md) and folder guides: [`db_scripts`](../db_scripts/AGENTS.md), [`db_upgrade_scripts`](../db_upgrade_scripts/AGENTS.md), [`helm`](../helm/AGENTS.md), [`deploy`](../deploy/AGENTS.md), [`performance-test`](../performance-test/AGENTS.md).
 
 ---

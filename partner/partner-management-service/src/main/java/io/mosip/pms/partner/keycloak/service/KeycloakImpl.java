@@ -1,3 +1,9 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.partner.keycloak.service;
 
 import java.io.IOException;
@@ -271,21 +277,21 @@ public class KeycloakImpl{
 			responseEntity = restTemplate.exchange(url, httpMethod, requestEntity, String.class);
 		} catch (HttpServerErrorException | HttpClientErrorException ex) {
 			List<ServiceError> validationErrorsList = getServiceErrorList(ex.getResponseBodyAsString());            			
-			if (ex.getRawStatusCode() == 401) {
+			if (ex.getStatusCode().value() == 401) {
 				if (!validationErrorsList.isEmpty()) {
 					throw new AuthNException(validationErrorsList);
 				} else {
 					throw new BadCredentialsException("Authentication failed from AuthManager");
 				}
 			}
-			if (ex.getRawStatusCode() == 403) {
+			if (ex.getStatusCode().value() == 403) {
 				if (!validationErrorsList.isEmpty()) {
 					throw new AuthZException(validationErrorsList);
 				} else {
 					throw new AccessDeniedException("Access denied from AuthManager");
 				}
 			}
-			if(ex.getRawStatusCode() == 409) {
+			if(ex.getStatusCode().value() == 409) {
 				if (!validationErrorsList.isEmpty()) {
 					throw new AuthZException(validationErrorsList);					
 				}

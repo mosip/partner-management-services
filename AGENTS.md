@@ -45,7 +45,7 @@ partner-management-services/       # git repo root (this AGENTS.md)
 
 - **Language / runtime**: Java, JDK 21.0.3 (`maven.compiler.source/target` = 21)
 - **Build tool**: Maven, version 3.9.6 (multi-module reactor rooted at `partner/pom.xml`, parent artifact `io.mosip.pms:pms-parent`)
-- **Framework**: Spring Boot 3.x
+- **Framework**: Spring Boot 4.1.2 (Spring Framework 7, Hibernate 7, Spring Cloud 2025.1.3, MOSIP kernel 1.4.1; PMS keeps Jackson 2 for its own JSON)
 - **Persistence**: Hibernate/JPA against PostgreSQL (dialect must be set to `org.hibernate.dialect.PostgreSQLDialect`, not a version-suffixed dialect — see README)
 - **Test frameworks**: JUnit (unit tests under each module's `src/test/java`), TestNG (functional API tests in `api-test`)
 - **Coverage**: JaCoCo (`jacoco-maven-plugin`), reported to SonarCloud (`mosip_partner-management-services` project)

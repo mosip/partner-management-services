@@ -75,7 +75,7 @@
     "TC_PMS_addBioExtractors_10": ["TC_PMS_partnerPolicyMapping_06"],
     "TC_PMS_GetOriginalFtmCertifacte_BeforecertUpload_01": ["TC_PMS_createFtmChipDetails_01"],
     "TC_PMS_addBioExtractors_33": ["TC_PMS_partnerPolicyMapping_06"],
-    "TC_PMS_addContact_02": ["TC_PMS_CreateOIDCClient_01"],
+    "TC_PMS_addContact_06": ["TC_PMS_CreateOIDCClient_01"],
     "TC_PMS_DeleteBioExtractorConfiguration_10": ["TC_PMS_CreateBioExtractorConfiguration_32"],
     "TC_PMS_UploadCertificateABISCASUBCA_02": ["TC_PMS_CreateABISPartnerRegistration_01"],
     "TC_PMS_UploadCertificateABISCASUBCA_01": ["TC_PMS_CreateABISPartnerRegistration_01"],

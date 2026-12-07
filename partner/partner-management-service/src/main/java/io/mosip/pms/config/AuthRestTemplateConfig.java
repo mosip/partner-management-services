@@ -1,5 +1,12 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
 package io.mosip.pms.config;
 
+import io.mosip.pms.common.util.Jackson2RestTemplateSupport;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -18,7 +25,7 @@ public class AuthRestTemplateConfig {
 	@Primary
 	@Bean(name = "authRestTemplate")
 	public RestTemplate restTemplate() {
-		return new RestTemplate();
+		return Jackson2RestTemplateSupport.useJackson2(new RestTemplate());
 	}
 	
 	@Bean

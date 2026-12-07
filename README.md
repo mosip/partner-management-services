@@ -55,6 +55,9 @@ On Windows `run-local.bat` delegates to `run-local.sh` via Git Bash (Git for Win
 ## Databases
 Refer to [SQL scripts](db_scripts).
 
+### Upgrading the database to 1.4.0 (Spring Boot 4)
+Run the `1.3.0` to `1.4.0` upgrade ([db_upgrade_scripts](db_upgrade_scripts)) before deploying the Boot 4 image. Spring Boot 4 / Spring Batch 6 expects the batch sequence `pms.batch_job_instance_seq`; the upgrade renames the old `pms.batch_job_seq` (a no-op when already renamed), and the rollback script reverses it. Fresh installs get the new name from `db_scripts/mosip_pms/ddl/pms-partner_batch_job_sequence.sql`.
+
 ## Build & run (for developers)
 The project requires JDK 21.0.3
 and mvn version - 3.9.6
@@ -62,7 +65,7 @@ and mvn version - 3.9.6
 1. Build and install:
     ```
     $ cd partner
-    $ mvn install -DskipTests=true -Dmaven.javadoc.skip=true -Dgpg.skip=true
+    $ mvn clean install -DskipTests=true -Dmaven.javadoc.skip=true -Dgpg.skip=true
     ```
    
 ### Remove the version-specific suffix (PostgreSQL95Dialect) from the Hibernate dialect configuration

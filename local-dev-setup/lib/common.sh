@@ -218,20 +218,58 @@ keytool_bin() {
   if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/keytool" ]; then printf '%s' "$JAVA_HOME/bin/keytool"; else printf 'keytool'; fi
 }
 
-# find_jar <dir> <glob> : first matching jar that is not -sources/-original/-javadoc
+# find_jar <dir> <glob> : the one matching jar that is not -sources/-original/-javadoc.
+# Fails (return 1, message on stderr) when none matches; fails loudly when more than one matches, because a
+# leftover jar of an older build must never be picked silently (Boot 4 upgrade: 1.2.1-SNAPSHOT jars survive a build).
 find_jar() {
-  local f
+  local f found="" n=0
   for f in "$1"/$2; do
     [ -f "$f" ] || continue
     case "$f" in *-sources.jar|*-original.jar|*-javadoc.jar) continue ;; esac
-    printf '%s' "$f"; return 0
+    found="$found${found:+ }$f"; n=$((n + 1))
   done
-  return 1
+  [ "$n" -gt 0 ] || return 1
+  if [ "$n" -gt 1 ]; then
+    err "found $n jars matching $2 in $1 (stale build output?): $found"
+    err "delete the old ones or rebuild with 'run-local init' (it runs 'mvn clean install')"
+    return 1
+  fi
+  printf '%s' "$found"
+}
+# reactor_version: the <version> of partner/pom.xml (pms-parent), i.e. the version every PMS jar is built with
+reactor_version() {
+  sed -n '/<\/parent>/,/<name>/{s/^[[:space:]]*<version>\(.*\)<\/version>.*/\1/p}' "$ROOT/partner/pom.xml" | sed -n '1p'
 }
 # PMS_JAR=<path> runs that jar instead of the built one (e.g. a base build for comparison; use with SKIP_BUILD=1)
+# Otherwise the jar must be partner-management-service-<reactor version>.jar: a jar of another version, or more
+# than one jar, is an error (stale build output), never a silent pick.
 pms_jar() {
   if [ -n "${PMS_JAR:-}" ]; then [ -f "$PMS_JAR" ] && printf '%s' "$PMS_JAR"; return; fi
-  find_jar "$ROOT/partner/partner-management-service/target" 'partner-management-service-*.jar'
+  local dir="$ROOT/partner/partner-management-service/target" ver exp
+  ver="$(reactor_version)"
+  [ -n "$ver" ] || { err "cannot read the reactor version from partner/pom.xml"; return 1; }
+  exp="$dir/partner-management-service-$ver.jar"
+  if [ -f "$exp" ]; then
+    find_jar "$dir" 'partner-management-service-*.jar' >/dev/null || return 1
+    printf '%s' "$exp"
+    return 0
+  fi
+  # no jar of the reactor version: say so, and name any jar of another version that is lying around
+  local f others=""
+  for f in "$dir"/partner-management-service-*.jar; do
+    [ -f "$f" ] || continue
+    case "$f" in *-sources.jar|*-original.jar|*-javadoc.jar) continue ;; esac
+    others="$others $f"
+  done
+  [ -z "$others" ] || err "stale PMS jar:$others (reactor version is $ver, expected partner-management-service-$ver.jar); run 'run-local init' to rebuild"
+  return 1
+}
+# stale_source <jar> : prints the first PMS source or pom file newer than the jar (exit 0), nothing and exit 1 when none
+stale_source() {
+  local f
+  f="$(find "$ROOT"/partner/*/src "$ROOT"/partner/pom.xml "$ROOT"/partner/*/pom.xml -type f -newer "$1" 2>/dev/null | sed -n '1p')"
+  [ -n "$f" ] && { printf '%s' "$f"; return 0; }
+  return 1
 }
 
 # --- PMS JVM tracking --------------------------------------------------------------
