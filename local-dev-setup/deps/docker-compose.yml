@@ -243,6 +243,8 @@ services:
         condition: service_healthy
       websub-stub:
         condition: service_healthy
+      keymanager:
+        condition: service_healthy
     mem_limit: 1200m
 
 volumes:

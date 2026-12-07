@@ -5,7 +5,7 @@
       "name": "actuator-health",
       "request": {
         "method": "GET",
-        "urlPathPattern": "(/v1/[a-z]+)?/actuator/health"
+        "urlPathPattern": "(/v1/(?!partnermanager|policymanager)[a-z]+)?/actuator/health"
       },
       "response": {
         "status": 200,
@@ -18,7 +18,7 @@
       "name": "actuator-info",
       "request": {
         "method": "GET",
-        "urlPathPattern": "(/v1/[a-z]+)?/actuator/info"
+        "urlPathPattern": "(/v1/(?!partnermanager|policymanager)[a-z]+)?/actuator/info"
       },
       "response": {
         "status": 200,

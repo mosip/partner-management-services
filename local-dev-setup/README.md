@@ -193,6 +193,11 @@ purpose; secret scanners may flag it, see that file. Never reuse any of these ou
 | Line endings | `db/init.sh` normalises CRLF in the SQL/CSV files it loads (a checkout with `core.autocrlf=true` is fine) |
 | Windows `.bat` | delegates to `run-local.sh` via Git Bash; Git for Windows required (see above) |
 
+### Known local gaps
+
+- Full mode: none. The `pms` container service (`docker` profile) starts only after the real Key Manager is `service_healthy`.
+- `--low-mem`: the API test command is unsupported (Key Manager is answered by canned WireMock stubs, so Key Manager dependent cases cannot pass).
+
 ## Troubleshooting
 
 | Symptom | Action |
