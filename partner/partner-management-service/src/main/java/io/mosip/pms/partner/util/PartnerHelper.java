@@ -220,8 +220,8 @@ public class PartnerHelper {
     private String allowedCredentialTypes;
 
     /**
-     * Roles that skip the "does this partner id belong to me" check, but only on the policies API
-     * used by the credential service.
+     * Roles that skip the "does this partner id belong to me" check, but only on the two read APIs
+     * used by the credential service (credential type policies and bio extractors).
      */
     @Value("${mosip.pms.required.roles.internalservices:}")
     private List<String> internalServiceRoles;
@@ -387,6 +387,18 @@ public class PartnerHelper {
             throw new PartnerServiceException(ErrorCode.LOGGEDIN_USER_NOT_AUTHORIZED.getErrorCode(),
                     ErrorCode.LOGGEDIN_USER_NOT_AUTHORIZED.getErrorMessage());
         }
+    }
+
+    /**
+     * For use inside @PreAuthorize on read APIs called by internal services. Internal service roles
+     * pass; everyone else must own the partner id, otherwise PMS_PRT_055 is thrown (same as the service-level check).
+     * Always returns true so it can be used in an expression.
+     */
+    public boolean isOwnerOrInternalService(String partnerId) {
+        if (!hasInternalServiceRole()) {
+            validateLoggedInUserAuthorization(partnerId);
+        }
+        return true;
     }
 
     /**

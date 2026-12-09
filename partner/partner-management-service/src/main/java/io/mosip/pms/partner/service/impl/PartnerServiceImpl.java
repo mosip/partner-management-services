@@ -1099,7 +1099,6 @@ public class PartnerServiceImpl implements PartnerService {
 
 	@Override
 	public ExtractorsDto getBiometricExtractors(String partnerId, String policyId) {
-		partnerHelper.validateLoggedInUserAuthorization(partnerId);
 		List<BiometricExtractorProvider> extractorsFromDb = extractorProviderRepository
 				.findByPartnerAndPolicyId(partnerId, policyId);
 		if (extractorsFromDb.isEmpty()) {
@@ -1264,9 +1263,6 @@ public class PartnerServiceImpl implements PartnerService {
 	@Override
 	public PartnerCredentialTypePolicyDto getPartnerCredentialTypePolicy(String credentialType, String partnerId)
 			throws JsonParseException, JsonMappingException, IOException {
-		if (!partnerHelper.hasInternalServiceRole()) {
-			partnerHelper.validateLoggedInUserAuthorization(partnerId);
-		}
 		PartnerPolicyCredentialType partnerCredentialTypePolicy = partnerCredentialTypePolicyRepo
 				.findByPartnerIdAndCrdentialType(partnerId, credentialType);
 		if (partnerCredentialTypePolicy == null) {
