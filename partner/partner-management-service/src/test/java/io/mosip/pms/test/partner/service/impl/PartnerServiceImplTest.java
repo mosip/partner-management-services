@@ -838,13 +838,6 @@ public class PartnerServiceImplTest {
 	}
 	
 	@Test(expected = PartnerServiceException.class)
-	public void getBiometricExtractors_whenOwnershipCheckFails_throws() {
-		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
-				.when(partnerHelper).validateLoggedInUserAuthorization("not-logged-in-partner-id");
-		pserviceImpl.getBiometricExtractors("not-logged-in-partner-id", "12345");
-	}
-
-	@Test(expected = PartnerServiceException.class)
 	public void getBiometricExtractorsTest_001() {
 		List<BiometricExtractorProvider> data = new ArrayList<>();
 		Mockito.when(extractorProviderRepository.findByPartnerAndPolicyId("12345", "12345")).thenReturn(data);
@@ -1090,13 +1083,6 @@ public class PartnerServiceImplTest {
 		pserviceImpl.mapPartnerPolicyCredentialType("euin", "12345", "12345678");
 	}
 	
-	@Test(expected = PartnerServiceException.class)
-	public void getPartnerCredentialTypePolicy_whenOwnershipCheckFails_throws() throws JsonParseException, JsonMappingException, IOException {
-		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
-				.when(partnerHelper).validateLoggedInUserAuthorization("not-logged-in-partner-id");
-		pserviceImpl.getPartnerCredentialTypePolicy("euin", "not-logged-in-partner-id");
-	}
-
 	@Test
 	public void getPartnerCredentialTypePolicy_001() throws JsonParseException, JsonMappingException, IOException {
 		PartnerPolicyCredentialType response = new PartnerPolicyCredentialType();

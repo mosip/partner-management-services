@@ -1324,4 +1324,37 @@ public class InfraProviderServiceImplTest {
 			org.springframework.security.core.context.SecurityContextHolder.clearContext();
 		}
 	}
+
+	@Test
+	public void isOwnerOrInternalService_internalRole_skipsOwnershipCheck() {
+		try {
+			givenLoggedInRoles("CREDENTIAL_ISSUANCE");
+			assertTrue(partnerHelper.isOwnerOrInternalService("other-partner"));
+			Mockito.verify(searchHelper, Mockito.never()).isLoggedInUserMismatch(Mockito.anyString());
+		} finally {
+			org.springframework.security.core.context.SecurityContextHolder.clearContext();
+		}
+	}
+
+	@Test
+	public void isOwnerOrInternalService_otherRoleOwnPartner_passes() {
+		try {
+			givenLoggedInRoles("PARTNER");
+			Mockito.when(searchHelper.isLoggedInUserMismatch("my-partner")).thenReturn(false);
+			assertTrue(partnerHelper.isOwnerOrInternalService("my-partner"));
+		} finally {
+			org.springframework.security.core.context.SecurityContextHolder.clearContext();
+		}
+	}
+
+	@Test(expected = io.mosip.pms.partner.exception.PartnerServiceException.class)
+	public void isOwnerOrInternalService_otherRoleOtherPartner_throws() {
+		try {
+			givenLoggedInRoles("PARTNER");
+			Mockito.when(searchHelper.isLoggedInUserMismatch("other-partner")).thenReturn(true);
+			partnerHelper.isOwnerOrInternalService("other-partner");
+		} finally {
+			org.springframework.security.core.context.SecurityContextHolder.clearContext();
+		}
+	}
 }
