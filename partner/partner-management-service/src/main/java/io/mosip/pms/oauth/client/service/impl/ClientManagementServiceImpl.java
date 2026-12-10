@@ -94,6 +94,8 @@ public class ClientManagementServiceImpl implements ClientManagementService {
 	private static final String ESIGNET_ERROR_INVALID_URI = "invalid_uri";
 	private static final String ESIGNET_ERROR_INVALID_REDIRECT_URI = "invalid_redirect_uri";
 	private static final String ESIGNET_ERROR_INVALID_GRANT_TYPE = "invalid_grant_type";
+	// eSignet 1.7.0 onwards sends this in place of invalid_grant_type
+	private static final String ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE = "unsupported_grant_type";
 	private static final String ESIGNET_ERROR_INVALID_CLIENT_AUTH = "invalid_client_auth";
 	private static final String ESIGNET_ERROR_INVALID_CLIENT_NAME_VALUE = "invalid_client_name_value";
 	private static final String ESIGNET_ERROR_INVALID_LANGUAGE_CODE = "invalid_language_code";
@@ -478,8 +480,15 @@ public class ClientManagementServiceImpl implements ClientManagementService {
 					.get(PartnerConstants.ERRORS);
 			if (!idpServiceErrorList.isEmpty()) {
 				LOGGER.error(("IDPServiceResponse:: Idp service response contains errors."));
-				throw new ApiAccessibleException((String) idpServiceErrorList.get(0).get(PartnerConstants.ERRORCODE),
-						(String) idpServiceErrorList.get(0).get(ERROR_MESSAGE));
+				String errorCode = (String) idpServiceErrorList.get(0).get(PartnerConstants.ERRORCODE);
+				String errorMessage = (String) idpServiceErrorList.get(0).get(ERROR_MESSAGE);
+				// keep the error code that callers of these APIs already rely on
+				if (ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE.equals(errorCode)) {
+					errorCode = ESIGNET_ERROR_INVALID_GRANT_TYPE;
+					errorMessage = Objects.toString(errorMessage, "")
+							.replace(ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE, ESIGNET_ERROR_INVALID_GRANT_TYPE);
+				}
+				throw new ApiAccessibleException(errorCode, errorMessage);
 			} else {
 				LOGGER.error(("IDPServiceResponse:: Idp service response contains errors."));
 				throw new ApiAccessibleException(ApiAccessibleExceptionConstant.UNABLE_TO_PROCESS.getErrorCode(),

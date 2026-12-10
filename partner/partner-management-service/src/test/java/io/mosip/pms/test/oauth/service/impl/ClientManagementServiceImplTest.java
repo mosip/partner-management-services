@@ -3374,4 +3374,24 @@ public class ClientManagementServiceImplTest {
 		ReflectionTestUtils.invokeMethod(serviceImpl, "makeCreateEsignetServiceCall",
 				new Object(), "http://esignet/create");
 	}
+
+	@Test
+	public void testMakeCreateEsignetServiceCall_UnsupportedGrantType_ReturnsInvalidGrantType() {
+		Map<String, Object> error = new HashMap<>();
+		error.put("errorCode", "unsupported_grant_type");
+		error.put("errorMessage", "request.grantTypes[0]: unsupported_grant_type");
+		Map<String, Object> idpResponse = new HashMap<>();
+		idpResponse.put("errors", List.of(error));
+		idpResponse.put("response", null);
+
+		when(restUtil.postApi(anyString(), any(), anyString(), anyString(), any(), any(), any()))
+				.thenReturn(idpResponse);
+
+		ApiAccessibleException exception = assertThrows(ApiAccessibleException.class,
+				() -> ReflectionTestUtils.invokeMethod(serviceImpl, "makeCreateEsignetServiceCall",
+						new Object(), "http://esignet/create"));
+
+		assertEquals("invalid_grant_type", exception.getErrorCode());
+		assertEquals("request.grantTypes[0]: invalid_grant_type", exception.getErrorText());
+	}
 }
