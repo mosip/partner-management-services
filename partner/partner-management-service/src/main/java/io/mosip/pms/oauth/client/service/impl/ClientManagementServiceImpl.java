@@ -483,7 +483,7 @@ public class ClientManagementServiceImpl implements ClientManagementService {
 				String errorCode = (String) idpServiceErrorList.get(0).get(PartnerConstants.ERRORCODE);
 				String errorMessage = (String) idpServiceErrorList.get(0).get(ERROR_MESSAGE);
 				// keep the error code that callers of these APIs already rely on
-				if (ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE.equals(errorCode)) {
+				if (isUnsupportedGrantType(errorCode)) {
 					errorCode = ESIGNET_ERROR_INVALID_GRANT_TYPE;
 					errorMessage = Objects.toString(errorMessage, "")
 							.replace(ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE, ESIGNET_ERROR_INVALID_GRANT_TYPE);
@@ -1130,6 +1130,10 @@ public class ClientManagementServiceImpl implements ClientManagementService {
 		makeCreateEsignetServiceCallV2(createRequestwrapper, calleeApi);
 	}
 
+	private boolean isUnsupportedGrantType(String esignetErrorCode) {
+		return ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE.equals(esignetErrorCode);
+	}
+
 	/**
 	 * Maps eSignet error codes to PMS error codes
 	 * 
@@ -1156,7 +1160,8 @@ public class ClientManagementServiceImpl implements ClientManagementService {
 		} else if (ESIGNET_ERROR_INVALID_REDIRECT_URI.equals(esignetErrorCode)) {
 			throw new PartnerServiceException(ErrorCode.INVALID_REDIRECT_URI.getErrorCode(),
 					ErrorCode.INVALID_REDIRECT_URI.getErrorMessage());
-		} else if (ESIGNET_ERROR_INVALID_GRANT_TYPE.equals(esignetErrorCode)) {
+		} else if (ESIGNET_ERROR_INVALID_GRANT_TYPE.equals(esignetErrorCode)
+				|| isUnsupportedGrantType(esignetErrorCode)) {
 			throw new PartnerServiceException(ErrorCode.INVALID_GRANT_TYPE.getErrorCode(),
 					ErrorCode.INVALID_GRANT_TYPE.getErrorMessage());
 		} else if (ESIGNET_ERROR_INVALID_CLIENT_AUTH.equals(esignetErrorCode)) {
