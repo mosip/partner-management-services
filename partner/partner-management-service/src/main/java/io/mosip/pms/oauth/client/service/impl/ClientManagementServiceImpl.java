@@ -1149,10 +1149,12 @@ public class ClientManagementServiceImpl implements ClientManagementService {
 		} else if (ESIGNET_ERROR_INVALID_REDIRECT_URI.equals(esignetErrorCode)) {
 			throw new PartnerServiceException(ErrorCode.INVALID_REDIRECT_URI.getErrorCode(),
 					ErrorCode.INVALID_REDIRECT_URI.getErrorMessage());
-		} else if (ESIGNET_ERROR_INVALID_GRANT_TYPE.equals(esignetErrorCode)
-				|| ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE.equals(esignetErrorCode)) {
+		} else if (ESIGNET_ERROR_INVALID_GRANT_TYPE.equals(esignetErrorCode)) {
 			throw new PartnerServiceException(ErrorCode.INVALID_GRANT_TYPE.getErrorCode(),
 					ErrorCode.INVALID_GRANT_TYPE.getErrorMessage());
+		} else if (ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE.equals(esignetErrorCode)) {
+			throw new PartnerServiceException(ErrorCode.UNSUPPORTED_GRANT_TYPE.getErrorCode(),
+					ErrorCode.UNSUPPORTED_GRANT_TYPE.getErrorMessage());
 		} else if (ESIGNET_ERROR_INVALID_CLIENT_AUTH.equals(esignetErrorCode)) {
 			throw new PartnerServiceException(ErrorCode.INVALID_CLIENT_AUTH.getErrorCode(),
 					ErrorCode.INVALID_CLIENT_AUTH.getErrorMessage());

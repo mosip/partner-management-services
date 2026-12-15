@@ -3392,5 +3392,26 @@ public class ClientManagementServiceImplTest {
 						new Object(), "http://esignet/create"));
 
 		assertEquals("PMS_ESI_009", exception.getErrorCode());
+		assertEquals("Unsupported grant type provided.", exception.getErrorText());
+	}
+
+	@Test
+	public void testMakeCreateEsignetServiceCallV2_InvalidGrantType_ReturnsPmsInvalidGrantType() {
+		Map<String, Object> error = new HashMap<>();
+		error.put("errorCode", "invalid_grant_type");
+		error.put("errorMessage", "request.grantTypes[0]: invalid_grant_type");
+		Map<String, Object> idpResponse = new HashMap<>();
+		idpResponse.put("errors", List.of(error));
+		idpResponse.put("response", null);
+
+		when(restUtil.postApi(anyString(), any(), anyString(), anyString(), any(), any(), any()))
+				.thenReturn(idpResponse);
+
+		PartnerServiceException exception = assertThrows(PartnerServiceException.class,
+				() -> ReflectionTestUtils.invokeMethod(serviceImpl, "makeCreateEsignetServiceCallV2",
+						new Object(), "http://esignet/create"));
+
+		assertEquals("PMS_ESI_009", exception.getErrorCode());
+		assertEquals("Invalid grant type provided.", exception.getErrorText());
 	}
 }
