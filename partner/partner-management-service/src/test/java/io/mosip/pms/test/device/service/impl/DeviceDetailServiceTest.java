@@ -700,4 +700,44 @@ public class DeviceDetailServiceTest {
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;
 	}
+
+	// ---- ownership (BOLA) checks ----
+
+	@Test
+	public void createDeviceDetail_whenProviderIsNotLoggedInUser_throwsAndSavesNothing() {
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization(Mockito.any());
+		try {
+			deviceDetaillService.createDeviceDetails(deviceDetailDto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(partnerHelper).validateLoggedInUserAuthorization("1234");
+		Mockito.verify(deviceDetailRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void updateDeviceDetail_whenDeviceBelongsToAnotherProvider_throwsAndSavesNothing() {
+		DeviceDetail othersDevice = new DeviceDetail();
+		othersDevice.setId("121");
+		othersDevice.setDeviceProviderId("other-provider");
+		Mockito.doReturn(othersDevice).when(deviceDetailRepository)
+				.findByIdAndIsDeletedFalseOrIsDeletedIsNull(Mockito.anyString());
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization("other-provider");
+		try {
+			deviceDetaillService.updateDeviceDetails(deviceDetailUpdateDto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(deviceDetailRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void deviceFilterValues_restrictsResultsToLoggedInUsersDevices() {
+		deviceDetaillService.deviceFilterValues(deviceFilterDto);
+		Mockito.verify(partnerHelper).restrictFilterValuesToLoggedInUser(deviceFilterDto, "deviceProviderId");
+	}
 }

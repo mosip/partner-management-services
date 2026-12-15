@@ -16,6 +16,8 @@ import io.mosip.pms.common.repository.PolicyGroupRepository;
 import io.mosip.pms.common.request.dto.RequestWrapper;
 import io.mosip.kernel.openid.bridge.model.AuthUserDetails;
 import io.mosip.pms.common.util.PMSLogger;
+import io.mosip.pms.common.dto.FilterValueDto;
+import io.mosip.pms.common.dto.SearchFilter;
 import io.mosip.pms.common.util.UserDetailUtil;
 import io.mosip.pms.common.util.RestUtil;
 import io.mosip.pms.device.authdevice.entity.DeviceDetail;
@@ -387,6 +389,29 @@ public class PartnerHelper {
             throw new PartnerServiceException(ErrorCode.LOGGEDIN_USER_NOT_AUTHORIZED.getErrorCode(),
                     ErrorCode.LOGGEDIN_USER_NOT_AUTHORIZED.getErrorMessage());
         }
+    }
+
+    /**
+     * For filter-values APIs: when ownership filtering applies, rejects a caller-supplied filter on the owner column
+     * that points to someone else and adds a filter so only the logged-in user's own records are returned.
+     * Roles exempt from ownership filtering (e.g. PARTNER_ADMIN) are left untouched.
+     * @param filterValueDto the incoming filter request, updated in place
+     * @param ownerColumn the entity attribute holding the owner (provider) id
+     */
+    public void restrictFilterValuesToLoggedInUser(FilterValueDto filterValueDto, String ownerColumn) {
+        if (!searchHelper.isLoggedInUserFilterRequired()) {
+            return;
+        }
+        if (filterValueDto.getOptionalFilters() == null) {
+            filterValueDto.setOptionalFilters(new ArrayList<>());
+        } else {
+            searchHelper.validateLoggedInUserFilter(filterValueDto.getOptionalFilters(), ownerColumn);
+        }
+        SearchFilter ownerFilter = new SearchFilter();
+        ownerFilter.setColumnName(ownerColumn);
+        ownerFilter.setValue(UserDetailUtil.getLoggedInUserDetails().getUserId());
+        ownerFilter.setType("equals");
+        filterValueDto.getOptionalFilters().add(ownerFilter);
     }
 
     /**

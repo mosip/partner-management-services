@@ -1598,4 +1598,45 @@ public class SBIServiceTest {
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;
 	}
+
+	// ---- ownership (BOLA) checks ----
+
+	@Test
+	public void createSecureBiometricInterface_whenProviderIsNotLoggedInUser_throwsAndSavesNothing() throws Exception {
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization(Mockito.any());
+		try {
+			secureBiometricInterfaceService.createSecureBiometricInterface(sbicreatedto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(partnerHelper).validateLoggedInUserAuthorization(sbicreatedto.getProviderId());
+		Mockito.verify(sbiRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void updateSecureBiometricInterface_whenSbiBelongsToAnotherProvider_throwsAndSavesNothing() throws Exception {
+		SecureBiometricInterface othersSbi = new SecureBiometricInterface();
+		othersSbi.setId("121");
+		othersSbi.setProviderId("other-provider");
+		Mockito.doReturn(othersSbi).when(sbiRepository).findByIdAndIsDeletedFalseOrIsDeletedIsNull(Mockito.anyString());
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization("other-provider");
+		try {
+			secureBiometricInterfaceService.updateSecureBiometricInterface(sbidto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(sbiRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void sbiFilterValues_restrictsResultsToLoggedInUsersSbis() {
+		FilterValueDto filterValueDto = new FilterValueDto();
+		filterValueDto.setFilters(new ArrayList<>());
+		secureBiometricInterfaceService.filterValues(filterValueDto);
+		Mockito.verify(partnerHelper).restrictFilterValuesToLoggedInUser(filterValueDto, "providerId");
+	}
 }
