@@ -339,7 +339,18 @@ public class DeviceDetailServiceImpl implements DeviceDetailService {
 
 	@Override
 	public FilterResponseCodeDto deviceFilterValues(DeviceFilterValueDto deviceFilterValueDto) {
-		partnerHelper.restrictFilterValuesToLoggedInUser(deviceFilterValueDto, "deviceProviderId");
+		if (searchHelper.isLoggedInUserFilterRequired()) {
+			if (deviceFilterValueDto.getOptionalFilters() == null) {
+				deviceFilterValueDto.setOptionalFilters(new ArrayList<>());
+			} else {
+				searchHelper.validateLoggedInUserFilter(deviceFilterValueDto.getOptionalFilters(), "deviceProviderId");
+			}
+			SearchFilter loggedInUserFilterDto = new SearchFilter();
+			loggedInUserFilterDto.setColumnName("deviceProviderId");
+			loggedInUserFilterDto.setValue(getUserId());
+			loggedInUserFilterDto.setType("equals");
+			deviceFilterValueDto.getOptionalFilters().add(loggedInUserFilterDto);
+		}
 		FilterResponseCodeDto filterResponseDto = new FilterResponseCodeDto();
 		List<ColumnCodeValue> columnValueList = new ArrayList<>();
 		if (filterColumnValidator.validate(FilterDto.class, deviceFilterValueDto.getFilters(), DeviceDetail.class)) {
