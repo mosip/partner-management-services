@@ -133,6 +133,7 @@ public class DeviceDetailServiceImpl implements DeviceDetailService {
 	@Override
 	@Transactional
 	public IdDto createDeviceDetails(DeviceDetailDto deviceDetailDto) {
+		partnerHelper.validateLoggedInUserAuthorization(deviceDetailDto.getDeviceProviderId());
 		DeviceDetail entity = new DeviceDetail();
 		DeviceDetail deviceDetail = null;
 		IdDto dto = new IdDto();
@@ -205,6 +206,7 @@ public class DeviceDetailServiceImpl implements DeviceDetailService {
 			throw new RequestException(DeviceDetailExceptionsConstant.DEVICE_DETAIL_NOT_FOUND.getErrorCode(), String
 					.format(DeviceDetailExceptionsConstant.DEVICE_DETAIL_NOT_FOUND.getErrorMessage(), dto.getId()));
 		}
+		partnerHelper.validateLoggedInUserAuthorization(entity.getDeviceProviderId());
 		RegistrationDeviceSubType registrationDeviceSubType = registrationDeviceSubTypeRepository
 				.findByCodeAndTypeCodeAndIsDeletedFalseorIsDeletedIsNullAndIsActiveTrue(
 						deviceDetailDto.getDeviceSubTypeCode(), deviceDetailDto.getDeviceTypeCode());
@@ -337,6 +339,18 @@ public class DeviceDetailServiceImpl implements DeviceDetailService {
 
 	@Override
 	public FilterResponseCodeDto deviceFilterValues(DeviceFilterValueDto deviceFilterValueDto) {
+		if (searchHelper.isLoggedInUserFilterRequired()) {
+			if (deviceFilterValueDto.getOptionalFilters() == null) {
+				deviceFilterValueDto.setOptionalFilters(new ArrayList<>());
+			} else {
+				searchHelper.validateLoggedInUserFilter(deviceFilterValueDto.getOptionalFilters(), "deviceProviderId");
+			}
+			SearchFilter loggedInUserFilterDto = new SearchFilter();
+			loggedInUserFilterDto.setColumnName("deviceProviderId");
+			loggedInUserFilterDto.setValue(getUserId());
+			loggedInUserFilterDto.setType("equals");
+			deviceFilterValueDto.getOptionalFilters().add(loggedInUserFilterDto);
+		}
 		FilterResponseCodeDto filterResponseDto = new FilterResponseCodeDto();
 		List<ColumnCodeValue> columnValueList = new ArrayList<>();
 		if (filterColumnValidator.validate(FilterDto.class, deviceFilterValueDto.getFilters(), DeviceDetail.class)) {

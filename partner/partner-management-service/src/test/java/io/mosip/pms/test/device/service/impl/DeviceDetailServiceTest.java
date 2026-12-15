@@ -700,4 +700,91 @@ public class DeviceDetailServiceTest {
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;
 	}
+
+	// ---- ownership (BOLA) checks ----
+
+	@Test
+	public void createDeviceDetail_whenProviderIsNotLoggedInUser_throwsAndSavesNothing() {
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization(Mockito.any());
+		try {
+			deviceDetaillService.createDeviceDetails(deviceDetailDto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(partnerHelper).validateLoggedInUserAuthorization("1234");
+		Mockito.verify(deviceDetailRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void updateDeviceDetail_whenDeviceBelongsToAnotherProvider_throwsAndSavesNothing() {
+		DeviceDetail othersDevice = new DeviceDetail();
+		othersDevice.setId("121");
+		othersDevice.setDeviceProviderId("other-provider");
+		Mockito.doReturn(othersDevice).when(deviceDetailRepository)
+				.findByIdAndIsDeletedFalseOrIsDeletedIsNull(Mockito.anyString());
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization("other-provider");
+		try {
+			deviceDetaillService.updateDeviceDetails(deviceDetailUpdateDto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(deviceDetailRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	private void loginAs123() {
+		AuthUserDetails authUserDetails = new AuthUserDetails(getMosipUserDto(), "123");
+		SecurityContextHolder.setContext(securityContext);
+		when(authentication.getPrincipal()).thenReturn(authUserDetails);
+		when(securityContext.getAuthentication()).thenReturn(authentication);
+	}
+
+	@Test
+	public void deviceFilterValues_forNonExemptCaller_addsOwnerFilter() {
+		loginAs123();
+		Mockito.when(searchHelper.isLoggedInUserFilterRequired()).thenReturn(true);
+		io.mosip.pms.common.dto.DeviceFilterValueDto dto = new io.mosip.pms.common.dto.DeviceFilterValueDto();
+
+		deviceDetaillService.deviceFilterValues(dto);
+
+		java.util.List<io.mosip.pms.common.dto.SearchFilter> filters = dto.getOptionalFilters();
+		org.junit.Assert.assertEquals(1, filters.size());
+		org.junit.Assert.assertEquals("deviceProviderId", filters.get(0).getColumnName());
+		org.junit.Assert.assertEquals("123", filters.get(0).getValue());
+		org.junit.Assert.assertEquals("equals", filters.get(0).getType());
+	}
+
+	@Test
+	public void deviceFilterValues_forNonExemptCaller_rejectsFilterForSomeoneElse() {
+		loginAs123();
+		Mockito.when(searchHelper.isLoggedInUserFilterRequired()).thenReturn(true);
+		Mockito.doThrow(new RequestException("PMS-MSD-396", "User not authorized."))
+				.when(searchHelper).validateLoggedInUserFilter(Mockito.any(), Mockito.eq("deviceProviderId"));
+		io.mosip.pms.common.dto.DeviceFilterValueDto dto = new io.mosip.pms.common.dto.DeviceFilterValueDto();
+		io.mosip.pms.common.dto.SearchFilter othersFilter = new io.mosip.pms.common.dto.SearchFilter();
+		othersFilter.setColumnName("deviceProviderId");
+		othersFilter.setValue("someone-else");
+		othersFilter.setType("equals");
+		dto.setOptionalFilters(new java.util.ArrayList<>(java.util.List.of(othersFilter)));
+		try {
+			deviceDetaillService.deviceFilterValues(dto);
+			org.junit.Assert.fail("Expected the filter for someone else to be rejected");
+		} catch (RequestException e) {
+			// expected
+		}
+		org.junit.Assert.assertEquals(1, dto.getOptionalFilters().size());
+	}
+
+	@Test
+	public void deviceFilterValues_forOwnershipExemptCaller_leavesRequestUntouched() {
+		Mockito.when(searchHelper.isLoggedInUserFilterRequired()).thenReturn(false);
+		io.mosip.pms.common.dto.DeviceFilterValueDto dto = new io.mosip.pms.common.dto.DeviceFilterValueDto();
+
+		deviceDetaillService.deviceFilterValues(dto);
+
+		org.junit.Assert.assertNull(dto.getOptionalFilters());
+	}
 }
