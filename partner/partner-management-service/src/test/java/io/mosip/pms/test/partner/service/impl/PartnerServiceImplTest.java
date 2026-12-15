@@ -837,6 +837,30 @@ public class PartnerServiceImplTest {
 		pserviceImpl.addBiometricExtractors("12345", "12345", getExtractorsInput());
 	}
 	
+	@Test
+	public void getBiometricExtractors_whenNotInternalService_checksOwnership() {
+		List<BiometricExtractorProvider> data = new ArrayList<>();
+		BiometricExtractorProvider extractorsFromDb = new BiometricExtractorProvider();
+		extractorsFromDb.setId("1234567");
+		data.add(extractorsFromDb);
+		Mockito.when(extractorProviderRepository.findByPartnerAndPolicyId("12345", "12345")).thenReturn(data);
+		Mockito.when(partnerHelper.hasInternalServiceRole()).thenReturn(false);
+		pserviceImpl.getBiometricExtractors("12345", "12345");
+		Mockito.verify(partnerHelper).validateLoggedInUserAuthorization("12345");
+	}
+
+	@Test
+	public void getBiometricExtractors_whenInternalServiceRole_skipsOwnershipCheck() {
+		List<BiometricExtractorProvider> data = new ArrayList<>();
+		BiometricExtractorProvider extractorsFromDb = new BiometricExtractorProvider();
+		extractorsFromDb.setId("1234567");
+		data.add(extractorsFromDb);
+		Mockito.when(extractorProviderRepository.findByPartnerAndPolicyId("other-partner", "12345")).thenReturn(data);
+		Mockito.when(partnerHelper.hasInternalServiceRole()).thenReturn(true);
+		pserviceImpl.getBiometricExtractors("other-partner", "12345");
+		Mockito.verify(partnerHelper, Mockito.never()).validateLoggedInUserAuthorization("other-partner");
+	}
+
 	@Test(expected = PartnerServiceException.class)
 	public void getBiometricExtractorsTest_001() {
 		List<BiometricExtractorProvider> data = new ArrayList<>();
@@ -1083,6 +1107,40 @@ public class PartnerServiceImplTest {
 		pserviceImpl.mapPartnerPolicyCredentialType("euin", "12345", "12345678");
 	}
 	
+	@Test
+	public void getPartnerCredentialTypePolicy_whenNotInternalService_checksOwnership() throws JsonParseException, JsonMappingException, IOException {
+		PartnerPolicyCredentialType response = new PartnerPolicyCredentialType();
+		PartnerPolicyCredentialTypePK key = new PartnerPolicyCredentialTypePK();
+		key.setCredentialType("euin");
+		key.setPartId("12345");
+		key.setPolicyId("12345");
+		response.setId(key);
+		response.setCrBy("system");
+		response.setCrDtimes(Timestamp.valueOf(LocalDateTime.now()));
+		Mockito.when(partnerCredentialTypePolicyRepo.findByPartnerIdAndCrdentialType("12345", "euin")).thenReturn(response);
+		Mockito.when(authPolicyRepository.findById("12345")).thenReturn(Optional.of(createAuthPolicy()));
+		Mockito.when(partnerHelper.hasInternalServiceRole()).thenReturn(false);
+		pserviceImpl.getPartnerCredentialTypePolicy("euin", "12345");
+		Mockito.verify(partnerHelper).validateLoggedInUserAuthorization("12345");
+	}
+
+	@Test
+	public void getPartnerCredentialTypePolicy_whenInternalServiceRole_skipsOwnershipCheck() throws JsonParseException, JsonMappingException, IOException {
+		PartnerPolicyCredentialType response = new PartnerPolicyCredentialType();
+		PartnerPolicyCredentialTypePK key = new PartnerPolicyCredentialTypePK();
+		key.setCredentialType("euin");
+		key.setPartId("other-partner");
+		key.setPolicyId("12345");
+		response.setId(key);
+		response.setCrBy("system");
+		response.setCrDtimes(Timestamp.valueOf(LocalDateTime.now()));
+		Mockito.when(partnerCredentialTypePolicyRepo.findByPartnerIdAndCrdentialType("other-partner", "euin")).thenReturn(response);
+		Mockito.when(authPolicyRepository.findById("12345")).thenReturn(Optional.of(createAuthPolicy()));
+		Mockito.when(partnerHelper.hasInternalServiceRole()).thenReturn(true);
+		pserviceImpl.getPartnerCredentialTypePolicy("euin", "other-partner");
+		Mockito.verify(partnerHelper, Mockito.never()).validateLoggedInUserAuthorization("other-partner");
+	}
+
 	@Test
 	public void getPartnerCredentialTypePolicy_001() throws JsonParseException, JsonMappingException, IOException {
 		PartnerPolicyCredentialType response = new PartnerPolicyCredentialType();

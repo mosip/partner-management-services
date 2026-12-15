@@ -390,18 +390,6 @@ public class PartnerHelper {
     }
 
     /**
-     * For use inside @PreAuthorize on read APIs called by internal services. Internal service roles
-     * pass; everyone else must own the partner id, otherwise PMS_PRT_055 is thrown (same as the service-level check).
-     * Always returns true so it can be used in an expression.
-     */
-    public boolean isOwnerOrInternalService(String partnerId) {
-        if (!hasInternalServiceRole()) {
-            validateLoggedInUserAuthorization(partnerId);
-        }
-        return true;
-    }
-
-    /**
      * True when the logged-in user holds a role listed in mosip.pms.required.roles.internalservices.
      */
     public boolean hasInternalServiceRole() {
