@@ -1153,7 +1153,7 @@ public class ClientManagementServiceImpl implements ClientManagementService {
 			throw new PartnerServiceException(ErrorCode.INVALID_GRANT_TYPE.getErrorCode(),
 					ErrorCode.INVALID_GRANT_TYPE.getErrorMessage());
 		} else if (ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE.equals(esignetErrorCode)) {
-			throw new PartnerServiceException(ErrorCode.UNSUPPORTED_GRANT_TYPE.getErrorCode(),
+			throw new PartnerServiceException(ErrorCode.INVALID_GRANT_TYPE.getErrorCode(),
 					ErrorCode.UNSUPPORTED_GRANT_TYPE.getErrorMessage());
 		} else if (ESIGNET_ERROR_INVALID_CLIENT_AUTH.equals(esignetErrorCode)) {
 			throw new PartnerServiceException(ErrorCode.INVALID_CLIENT_AUTH.getErrorCode(),
