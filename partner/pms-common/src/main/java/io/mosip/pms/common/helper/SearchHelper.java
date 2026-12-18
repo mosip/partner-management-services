@@ -594,6 +594,25 @@ public class SearchHelper {
 				.noneMatch(authority -> requiredroles.contains(authority.getAuthority().replaceFirst("^ROLE_", "")));
 	}
 
+	/**
+	 * For callers that are not exempt from ownership checks, rejects a filter on columnName that
+	 * names someone else, then adds an "equals logged-in user id" filter on that column.
+	 * Exempt callers (e.g. PARTNER_ADMIN) get the list back unchanged.
+	 */
+	public List<SearchFilter> addLoggedInUserFilter(List<SearchFilter> optionalFilters, String columnName) {
+		if (!isLoggedInUserFilterRequired()) {
+			return optionalFilters;
+		}
+		List<SearchFilter> filters = optionalFilters == null ? new ArrayList<>() : new ArrayList<>(optionalFilters);
+		validateLoggedInUserFilter(filters, columnName);
+		SearchFilter loggedInUserFilter = new SearchFilter();
+		loggedInUserFilter.setColumnName(columnName);
+		loggedInUserFilter.setValue(UserDetailUtil.getLoggedInUserDetails().getUserId());
+		loggedInUserFilter.setType("equals");
+		filters.add(loggedInUserFilter);
+		return filters;
+	}
+
 	// True when ownership filtering applies and value isn't the logged-in user's own id; shared by validateLoggedInUserFilter and PartnerHelper#validateLoggedInUserAuthorization.
 	public boolean isLoggedInUserMismatch(String value) {
 		return isLoggedInUserFilterRequired() && value != null && !value.equals(UserDetailUtil.getLoggedInUserDetails().getUserId());

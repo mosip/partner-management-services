@@ -700,4 +700,67 @@ public class DeviceDetailServiceTest {
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;
 	}
+
+	// ---- ownership (BOLA) checks ----
+
+	@Test
+	public void createDeviceDetail_whenProviderIsNotLoggedInUser_throwsAndSavesNothing() {
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization(Mockito.any());
+		try {
+			deviceDetaillService.createDeviceDetails(deviceDetailDto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(partnerHelper).validateLoggedInUserAuthorization("1234");
+		Mockito.verify(deviceDetailRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void updateDeviceDetail_whenDeviceBelongsToAnotherProvider_throwsAndSavesNothing() {
+		DeviceDetail othersDevice = new DeviceDetail();
+		othersDevice.setId("121");
+		othersDevice.setDeviceProviderId("other-provider");
+		Mockito.doReturn(othersDevice).when(deviceDetailRepository)
+				.findByIdAndIsDeletedFalseOrIsDeletedIsNull(Mockito.anyString());
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization("other-provider");
+		try {
+			deviceDetaillService.updateDeviceDetails(deviceDetailUpdateDto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(deviceDetailRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void deviceFilterValues_usesFilterListFromSearchHelper() {
+		io.mosip.pms.common.dto.DeviceFilterValueDto dto = new io.mosip.pms.common.dto.DeviceFilterValueDto();
+		java.util.List<io.mosip.pms.common.dto.SearchFilter> returned = new java.util.ArrayList<>();
+		io.mosip.pms.common.dto.SearchFilter ownerFilter = new io.mosip.pms.common.dto.SearchFilter();
+		ownerFilter.setColumnName("deviceProviderId");
+		ownerFilter.setValue("123");
+		ownerFilter.setType("equals");
+		returned.add(ownerFilter);
+		Mockito.when(searchHelper.addLoggedInUserFilter(Mockito.any(), Mockito.eq("deviceProviderId"))).thenReturn(returned);
+
+		deviceDetaillService.deviceFilterValues(dto);
+
+		org.junit.Assert.assertSame(returned, dto.getOptionalFilters());
+	}
+
+	@Test
+	public void deviceFilterValues_rejectsFilterForSomeoneElse() {
+		Mockito.when(searchHelper.addLoggedInUserFilter(Mockito.any(), Mockito.eq("deviceProviderId")))
+				.thenThrow(new RequestException("PMS-MSD-396", "User not authorized."));
+		io.mosip.pms.common.dto.DeviceFilterValueDto dto = new io.mosip.pms.common.dto.DeviceFilterValueDto();
+		try {
+			deviceDetaillService.deviceFilterValues(dto);
+			org.junit.Assert.fail("Expected the filter for someone else to be rejected");
+		} catch (RequestException e) {
+			// expected
+		}
+	}
 }
