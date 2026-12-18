@@ -133,6 +133,7 @@ public class DeviceDetailServiceImpl implements DeviceDetailService {
 	@Override
 	@Transactional
 	public IdDto createDeviceDetails(DeviceDetailDto deviceDetailDto) {
+		partnerHelper.validateLoggedInUserAuthorization(deviceDetailDto.getDeviceProviderId());
 		DeviceDetail entity = new DeviceDetail();
 		DeviceDetail deviceDetail = null;
 		IdDto dto = new IdDto();
@@ -205,6 +206,7 @@ public class DeviceDetailServiceImpl implements DeviceDetailService {
 			throw new RequestException(DeviceDetailExceptionsConstant.DEVICE_DETAIL_NOT_FOUND.getErrorCode(), String
 					.format(DeviceDetailExceptionsConstant.DEVICE_DETAIL_NOT_FOUND.getErrorMessage(), dto.getId()));
 		}
+		partnerHelper.validateLoggedInUserAuthorization(entity.getDeviceProviderId());
 		RegistrationDeviceSubType registrationDeviceSubType = registrationDeviceSubTypeRepository
 				.findByCodeAndTypeCodeAndIsDeletedFalseorIsDeletedIsNullAndIsActiveTrue(
 						deviceDetailDto.getDeviceSubTypeCode(), deviceDetailDto.getDeviceTypeCode());
@@ -337,6 +339,8 @@ public class DeviceDetailServiceImpl implements DeviceDetailService {
 
 	@Override
 	public FilterResponseCodeDto deviceFilterValues(DeviceFilterValueDto deviceFilterValueDto) {
+		deviceFilterValueDto.setOptionalFilters(
+				searchHelper.addLoggedInUserFilter(deviceFilterValueDto.getOptionalFilters(), "deviceProviderId"));
 		FilterResponseCodeDto filterResponseDto = new FilterResponseCodeDto();
 		List<ColumnCodeValue> columnValueList = new ArrayList<>();
 		if (filterColumnValidator.validate(FilterDto.class, deviceFilterValueDto.getFilters(), DeviceDetail.class)) {

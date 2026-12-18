@@ -1099,7 +1099,9 @@ public class PartnerServiceImpl implements PartnerService {
 
 	@Override
 	public ExtractorsDto getBiometricExtractors(String partnerId, String policyId) {
-		partnerHelper.validateLoggedInUserAuthorization(partnerId);
+		if (!partnerHelper.hasInternalServiceRole()) {
+			partnerHelper.validateLoggedInUserAuthorization(partnerId);
+		}
 		List<BiometricExtractorProvider> extractorsFromDb = extractorProviderRepository
 				.findByPartnerAndPolicyId(partnerId, policyId);
 		if (extractorsFromDb.isEmpty()) {

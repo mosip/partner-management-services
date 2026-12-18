@@ -2051,4 +2051,51 @@ public class FTPChipDetailServiceTest {
 		ftpChipDetailService.ftmChipDetail(null);
 	}
 
+	// ---- ownership (BOLA) checks ----
+
+	@Test
+	public void createFtpChipDetails_whenProviderIsNotLoggedInUser_throwsAndSavesNothing() {
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization(Mockito.any());
+		try {
+			ftpChipDetailService.createFtpChipDetails(ftpChipDetailDto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(partnerHelper).validateLoggedInUserAuthorization(ftpChipDetailDto.getFtpProviderId());
+		Mockito.verify(ftpChipDetailRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void updateFtpChipDetails_whenChipBelongsToAnotherProvider_throwsAndSavesNothing() {
+		FTPChipDetail othersChip = new FTPChipDetail();
+		othersChip.setFtpChipDetailId("12345");
+		othersChip.setFtpProviderId("other-provider");
+		Mockito.when(ftpChipDetailRepository.findById(Mockito.anyString())).thenReturn(Optional.of(othersChip));
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization("other-provider");
+		try {
+			ftpChipDetailService.updateFtpChipDetails(createUpdateRequest());
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(ftpChipDetailRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void uploadCertificate_whenProviderIsNotLoggedInUser_throwsBeforeCallingCertificateService() throws IOException {
+		FtpChipCertificateRequestDto request = createUploadrequest(true);
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization(Mockito.any());
+		try {
+			ftpChipDetailService.uploadCertificate(request);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(partnerHelper).validateLoggedInUserAuthorization(request.getFtpProviderId());
+		Mockito.verify(ftpChipDetailRepository, Mockito.never()).save(Mockito.any());
+	}
 }
