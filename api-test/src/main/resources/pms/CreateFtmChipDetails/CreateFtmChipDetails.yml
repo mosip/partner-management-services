@@ -80,3 +80,25 @@ CreateFtmChipDetails:
     }
   ]
 }'
+
+   Pms_CreateFTPChipDetail_ProviderIdOfAnotherPartner_Neg:
+      endPoint: /v1/partnermanager/ftpchipdetail
+      uniqueIdentifier: TC_PMS_CreateFTPChipDetail_04
+      description: Validate that FTM chip detail creation is rejected as not authorized when the FTP provider ID belongs to another partner
+      role: partnerftm
+      restMethod: post
+      inputTemplate: pms/CreateFtmChipDetails/CreateFtmChipDetails
+      outputTemplate: pms/error
+      input: '{
+    "ftpProviderId": "$ID:PartnerSelfRegistration_Device_provider_All_Valid_Smoke_sid_partnerId$",
+    "make": "OwnerCheckMake",
+    "model": "OwnerCheckModel",
+    "requesttime": "$TIMESTAMP$"
+  }'
+      output: '{
+   "errors": [
+    {
+      "errorCode": "PMS_PRT_055"
+    }
+  ]
+}'

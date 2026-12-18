@@ -132,3 +132,55 @@ ServiceToFilterSBI:
     }
   ]
 }'
+
+   Pms_ServiceToFilterSBI_OptionalFilterOfAnotherPartner_Neg:
+      endPoint: /v1/partnermanager/securebiometricinterface/filtervalues
+      uniqueIdentifier: TC_PMS_ServiceToFilterSBI_07
+      description: Validate that SBI filter is rejected as not authorized when the optional filter targets another partner's provider ID
+      role: partnerftm
+      restMethod: post
+      inputTemplate: pms/FilterAPIs/ServiceToFilterSBI/serviceToFilterSBI
+      outputTemplate: pms/error
+      input: '{
+  "filters": [{
+    "columnName": "swVersion",
+    "type": "all",
+    "text": "MO"
+  }],
+  "optionalFilters": [{
+    "columnName": "providerId",
+    "type": "equals",
+    "value": "$ID:PartnerSelfRegistration_Device_provider_All_Valid_Smoke_sid_partnerId$"
+  }]
+}'
+      output: '{
+   "errors": [
+    {
+      "errorCode": "PMS-MSD-396"
+    }
+  ]
+}'
+
+   Pms_ServiceToFilterSBI_PartnerAdmin_Valid_Smoke:
+      endPoint: /v1/partnermanager/securebiometricinterface/filtervalues
+      uniqueIdentifier: TC_PMS_ServiceToFilterSBI_08
+      description: Validate that a partner admin is not restricted to own records and can filter SBIs of any provider
+      role: partneradmin
+      checkErrorsOnlyInResponse: true
+      restMethod: post
+      inputTemplate: pms/FilterAPIs/ServiceToFilterSBI/serviceToFilterSBI
+      outputTemplate: pms/FilterAPIs/ServiceToFilterSBI/serviceToFilterSBIResult
+      input: '{
+  "filters": [{
+    "columnName": "swVersion",
+    "type": "all",
+    "text": "MO"
+  }],
+  "optionalFilters": [{
+    "columnName": "providerId",
+    "type": "equals",
+    "value": "$ID:PartnerSelfRegistration_Device_provider_All_Valid_Smoke_sid_partnerId$"
+  }]
+}'
+      output: '{
+}'

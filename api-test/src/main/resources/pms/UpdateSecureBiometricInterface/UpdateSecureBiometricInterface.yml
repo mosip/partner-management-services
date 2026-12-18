@@ -92,3 +92,24 @@ UpdateSecureBiometricInterface:
       output: '{
           "response": "Secure biometric details approved successfully."
 }'
+
+   Pms_UpdateSecureBiometricInterface_SbiOfAnotherPartner_Neg:
+      endPoint: /v1/partnermanager/securebiometricinterface
+      uniqueIdentifier: TC_PMS_createUpdateSecureBiometricInterface_06
+      description: Validate that a partner cannot update a Secure Biometric Interface belonging to another partner
+      role: partnerftm
+      allowedErrorCodes: PMS_PRT_055
+      restMethod: put
+      inputTemplate: pms/UpdateSecureBiometricInterface/UpdateSecureBiometricInterface
+      outputTemplate: pms/error
+      input: '{
+          "id": "$ID:SaveSecureBiometricInterfaceCreateDto_DeviceProvider_AllValid_Smoke_sid_id$",
+          "approvalStatus": "Activate"
+  }'
+      output: '{
+   "errors": [
+    {
+      "errorCode": "KER-ATH-403"
+    }
+  ]
+}'

@@ -160,3 +160,59 @@ DeviceDetailsFilter:
     }
   ]
 }'
+
+   Pms_DeviceDetailsFilter_OptionalFilterOfAnotherPartner_Neg:
+      endPoint: /v1/partnermanager/devicedetail/filtervalues
+      uniqueIdentifier: TC_PMS_DeviceDetailsFilter_08
+      description: Validate that device details filter is rejected as not authorized when the optional filter targets another partner's provider ID
+      role: partnerftm
+      restMethod: post
+      inputTemplate: pms/FilterAPIs/DeviceDetailsFilter/deviceDetailsFilter
+      outputTemplate: pms/error
+      input: '{
+  "filters": [{
+    "columnName": "id",
+    "type": "all",
+    "text": "device-id-123"
+  }],
+  "optionalFilters": [{
+    "columnName": "deviceProviderId",
+    "type": "equals",
+    "value": "$ID:PartnerSelfRegistration_Device_provider_All_Valid_Smoke_sid_partnerId$"
+  }],
+  "purpose": "REGISTRATION",
+  "requesttime": "$TIMESTAMP$"
+}'
+      output: '{
+   "errors": [
+    {
+      "errorCode": "PMS-MSD-396"
+    }
+  ]
+}'
+
+   Pms_DeviceDetailsFilter_PartnerAdmin_Valid_Smoke:
+      endPoint: /v1/partnermanager/devicedetail/filtervalues
+      uniqueIdentifier: TC_PMS_DeviceDetailsFilter_09
+      description: Validate that a partner admin is not restricted to own records and can filter device details of any provider
+      role: partneradmin
+      checkErrorsOnlyInResponse: true
+      restMethod: post
+      inputTemplate: pms/FilterAPIs/DeviceDetailsFilter/deviceDetailsFilter
+      outputTemplate: pms/FilterAPIs/DeviceDetailsFilter/deviceDetailsFilterResult
+      input: '{
+  "filters": [{
+    "columnName": "id",
+    "type": "all",
+    "text": "device-id-123"
+  }],
+  "optionalFilters": [{
+    "columnName": "deviceProviderId",
+    "type": "equals",
+    "value": "$ID:PartnerSelfRegistration_Device_provider_All_Valid_Smoke_sid_partnerId$"
+  }],
+  "purpose": "REGISTRATION",
+  "requesttime": "$TIMESTAMP$"
+}'
+      output: '{
+}'
