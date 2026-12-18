@@ -3392,7 +3392,7 @@ public class ClientManagementServiceImplTest {
 						new Object(), "http://esignet/create"));
 
 		assertEquals("PMS_ESI_009", exception.getErrorCode());
-		assertEquals("Unsupported grant type provided.", exception.getErrorText());
+		assertEquals("Invalid grant type provided.", exception.getErrorText());
 	}
 
 	@Test

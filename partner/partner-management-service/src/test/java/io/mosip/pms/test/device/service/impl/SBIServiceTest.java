@@ -1632,56 +1632,32 @@ public class SBIServiceTest {
 		Mockito.verify(sbiRepository, Mockito.never()).save(Mockito.any());
 	}
 
-	private void loginAs123() {
-		AuthUserDetails authUserDetails = new AuthUserDetails(getMosipUserDto(), "123");
-		SecurityContextHolder.setContext(securityContext);
-		when(authentication.getPrincipal()).thenReturn(authUserDetails);
-		when(securityContext.getAuthentication()).thenReturn(authentication);
-	}
-
 	@Test
-	public void sbiFilterValues_forNonExemptCaller_addsOwnerFilter() {
-		loginAs123();
-		Mockito.when(searchHelper.isLoggedInUserFilterRequired()).thenReturn(true);
+	public void sbiFilterValues_usesFilterListFromSearchHelper() {
 		FilterValueDto dto = new FilterValueDto();
+		java.util.List<io.mosip.pms.common.dto.SearchFilter> returned = new java.util.ArrayList<>();
+		io.mosip.pms.common.dto.SearchFilter ownerFilter = new io.mosip.pms.common.dto.SearchFilter();
+		ownerFilter.setColumnName("providerId");
+		ownerFilter.setValue("123");
+		ownerFilter.setType("equals");
+		returned.add(ownerFilter);
+		Mockito.when(searchHelper.addLoggedInUserFilter(Mockito.any(), Mockito.eq("providerId"))).thenReturn(returned);
 
 		secureBiometricInterfaceService.filterValues(dto);
 
-		java.util.List<io.mosip.pms.common.dto.SearchFilter> filters = dto.getOptionalFilters();
-		org.junit.Assert.assertEquals(1, filters.size());
-		org.junit.Assert.assertEquals("providerId", filters.get(0).getColumnName());
-		org.junit.Assert.assertEquals("123", filters.get(0).getValue());
-		org.junit.Assert.assertEquals("equals", filters.get(0).getType());
+		org.junit.Assert.assertSame(returned, dto.getOptionalFilters());
 	}
 
 	@Test
-	public void sbiFilterValues_forNonExemptCaller_rejectsFilterForSomeoneElse() {
-		loginAs123();
-		Mockito.when(searchHelper.isLoggedInUserFilterRequired()).thenReturn(true);
-		Mockito.doThrow(new RequestException("PMS-MSD-396", "User not authorized."))
-				.when(searchHelper).validateLoggedInUserFilter(Mockito.any(), Mockito.eq("providerId"));
+	public void sbiFilterValues_rejectsFilterForSomeoneElse() {
+		Mockito.when(searchHelper.addLoggedInUserFilter(Mockito.any(), Mockito.eq("providerId")))
+				.thenThrow(new RequestException("PMS-MSD-396", "User not authorized."));
 		FilterValueDto dto = new FilterValueDto();
-		io.mosip.pms.common.dto.SearchFilter othersFilter = new io.mosip.pms.common.dto.SearchFilter();
-		othersFilter.setColumnName("providerId");
-		othersFilter.setValue("someone-else");
-		othersFilter.setType("equals");
-		dto.setOptionalFilters(new java.util.ArrayList<>(java.util.List.of(othersFilter)));
 		try {
 			secureBiometricInterfaceService.filterValues(dto);
 			org.junit.Assert.fail("Expected the filter for someone else to be rejected");
 		} catch (RequestException e) {
 			// expected
 		}
-		org.junit.Assert.assertEquals(1, dto.getOptionalFilters().size());
 	}
-
-	@Test
-	public void sbiFilterValues_forOwnershipExemptCaller_leavesRequestUntouched() {
-		Mockito.when(searchHelper.isLoggedInUserFilterRequired()).thenReturn(false);
-		FilterValueDto dto = new FilterValueDto();
-
-		secureBiometricInterfaceService.filterValues(dto);
-
-		org.junit.Assert.assertNull(dto.getOptionalFilters());
-	}
 }

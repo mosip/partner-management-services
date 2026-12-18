@@ -93,9 +93,8 @@ public class ClientManagementServiceImpl implements ClientManagementService {
 	private static final String ESIGNET_ERROR_INVALID_ACR = "invalid_acr";
 	private static final String ESIGNET_ERROR_INVALID_URI = "invalid_uri";
 	private static final String ESIGNET_ERROR_INVALID_REDIRECT_URI = "invalid_redirect_uri";
-	private static final String ESIGNET_ERROR_INVALID_GRANT_TYPE = "invalid_grant_type";
-	// eSignet 1.7.0 onwards sends this in place of invalid_grant_type
-	private static final String ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE = "unsupported_grant_type";
+	// eSignet 1.7.0 onwards sends unsupported_grant_type in place of invalid_grant_type
+	private static final List<String> ESIGNET_ERROR_INVALID_GRANT_TYPES = List.of("invalid_grant_type", "unsupported_grant_type");
 	private static final String ESIGNET_ERROR_INVALID_CLIENT_AUTH = "invalid_client_auth";
 	private static final String ESIGNET_ERROR_INVALID_CLIENT_NAME_VALUE = "invalid_client_name_value";
 	private static final String ESIGNET_ERROR_INVALID_LANGUAGE_CODE = "invalid_language_code";
@@ -1149,12 +1148,9 @@ public class ClientManagementServiceImpl implements ClientManagementService {
 		} else if (ESIGNET_ERROR_INVALID_REDIRECT_URI.equals(esignetErrorCode)) {
 			throw new PartnerServiceException(ErrorCode.INVALID_REDIRECT_URI.getErrorCode(),
 					ErrorCode.INVALID_REDIRECT_URI.getErrorMessage());
-		} else if (ESIGNET_ERROR_INVALID_GRANT_TYPE.equals(esignetErrorCode)) {
+		} else if (ESIGNET_ERROR_INVALID_GRANT_TYPES.contains(esignetErrorCode)) {
 			throw new PartnerServiceException(ErrorCode.INVALID_GRANT_TYPE.getErrorCode(),
 					ErrorCode.INVALID_GRANT_TYPE.getErrorMessage());
-		} else if (ESIGNET_ERROR_UNSUPPORTED_GRANT_TYPE.equals(esignetErrorCode)) {
-			throw new PartnerServiceException(ErrorCode.INVALID_GRANT_TYPE.getErrorCode(),
-					ErrorCode.UNSUPPORTED_GRANT_TYPE.getErrorMessage());
 		} else if (ESIGNET_ERROR_INVALID_CLIENT_AUTH.equals(esignetErrorCode)) {
 			throw new PartnerServiceException(ErrorCode.INVALID_CLIENT_AUTH.getErrorCode(),
 					ErrorCode.INVALID_CLIENT_AUTH.getErrorMessage());

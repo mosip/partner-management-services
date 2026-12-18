@@ -689,18 +689,8 @@ public class SecureBiometricInterfaceServiceImpl implements SecureBiometricInter
 
 	@Override
 	public FilterResponseCodeDto filterValues(FilterValueDto filterValueDto) {
-		if (searchHelper.isLoggedInUserFilterRequired()) {
-			if (filterValueDto.getOptionalFilters() == null) {
-				filterValueDto.setOptionalFilters(new ArrayList<>());
-			} else {
-				searchHelper.validateLoggedInUserFilter(filterValueDto.getOptionalFilters(), "providerId");
-			}
-			SearchFilter loggedInUserFilterDto = new SearchFilter();
-			loggedInUserFilterDto.setColumnName("providerId");
-			loggedInUserFilterDto.setValue(getUserId());
-			loggedInUserFilterDto.setType("equals");
-			filterValueDto.getOptionalFilters().add(loggedInUserFilterDto);
-		}
+		filterValueDto.setOptionalFilters(
+				searchHelper.addLoggedInUserFilter(filterValueDto.getOptionalFilters(), "providerId"));
 		FilterResponseCodeDto filterResponseDto = new FilterResponseCodeDto();
 		List<ColumnCodeValue> columnValueList = new ArrayList<>();
 		if (filterColumnValidator.validate(FilterDto.class, filterValueDto.getFilters(), SecureBiometricInterface.class)) {

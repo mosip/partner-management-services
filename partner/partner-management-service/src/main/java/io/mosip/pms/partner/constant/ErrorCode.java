@@ -125,8 +125,6 @@ public enum ErrorCode {
 	PMS_CONSENT_UNABLE_TO_ADD("PMS_CONSENT_ERROR_002", "Error while saving partner consent."),
 	CLIENT_ALREADY_DEACTIVATED("PMS_ESI_008", "Client already deactivated."),
 	INVALID_GRANT_TYPE("PMS_ESI_009", "Invalid grant type provided."),
-	// same code as INVALID_GRANT_TYPE; used when eSignet (1.7.0 onwards) sends unsupported_grant_type
-	UNSUPPORTED_GRANT_TYPE("PMS_ESI_009", "Unsupported grant type provided."),
 	INVALID_CLIENT_AUTH("PMS_ESI_010", "Invalid client authentication method provided."),
 	ESIGNET_SERVICE_ERROR("PMS_ESI_011", "Error received from eSignet service: %s"),
 	INVALID_CLIENT_ID_ESIGNET("PMS_ESI_012", "Invalid client id provided."),
