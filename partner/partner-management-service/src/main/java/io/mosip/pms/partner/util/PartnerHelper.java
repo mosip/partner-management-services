@@ -220,7 +220,7 @@ public class PartnerHelper {
     private String allowedCredentialTypes;
 
     /**
-     * Roles of internal services that are allowed to skip the partner ownership check.
+     * Roles of internal services (e.g. credential service) that are allowed to skip the partner ownership check.
      */
     @Value("${mosip.pms.required.roles.internalservices:}")
     private List<String> internalServiceRoles;
