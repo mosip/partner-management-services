@@ -71,3 +71,28 @@ UploadCertificateOfFtpChip:
     }
   ]
 }'  
+
+   Pms_UploadCertificate_ProviderIdOfAnotherPartner_neg:
+      endPoint: /v1/partnermanager/ftpchipdetail/uploadcertificate
+      uniqueIdentifier: TC_PMS_UploadCertificateOfFtpChip_04
+      description: Validate that uploading a certificate is rejected as not authorized when the FTM/FTP provider ID belongs to another partner
+      role: partnerftm
+      restMethod: post
+      inputTemplate: pms/UploadCertificateOfFtpChip/UploadCertificateOfFtpChip
+      outputTemplate: pms/error
+      input: '{
+    "ftpProviderId": "$ID:PartnerSelfRegistration_Device_provider_All_Valid_Smoke_sid_partnerId$",
+    "certificateData": "$PARTNERCERT$",
+    "ftpChipDeatilId": "$ID:CreateFtmChipDetails_FtmProvider_AllValid_Smoke_sid_id$",
+    "isItForRegistrationDevice": true,
+    "organizationName": "$ID:PartnerSelfRegistration_Device_provider_All_Valid_Smoke_sid_partnerId$",
+    "partnerId": "$ID:PartnerSelfRegistration_Device_provider_All_Valid_Smoke_sid_partnerId$",
+    "partnerDomain": "FTM"
+  }'
+      output: '{
+   "errors": [
+    {
+      "errorCode": "PMS_PRT_055"
+    }
+  ]
+}'

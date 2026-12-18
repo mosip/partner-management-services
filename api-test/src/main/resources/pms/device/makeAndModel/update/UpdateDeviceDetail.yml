@@ -161,3 +161,31 @@ UpdateDeviceDetail:
     }
   ]
 }'
+
+   Pms_ServiceToUpdateDeviceDetail_DeviceOfAnotherPartner_Neg:
+      endPoint: /v1/partnermanager/devicedetail
+      uniqueIdentifier: TC_PMS_createServiceToUpdateDeviceDetail_07
+      description: Validate that updating device details is rejected as not authorized when the device belongs to another partner
+      role: partnerftm
+      restMethod: put
+      inputTemplate: pms/device/makeAndModel/update/updateDeviceDetail
+      outputTemplate: pms/error
+      input: '{
+    "deviceProviderId": "$ID:PartnerSelfRegistration_Ftm_provider_All_Valid_Smoke_sid_partnerId$",
+    "deviceSubTypeCode": "Slap",
+    "deviceTypeCode": "Finger",
+    "id": "$ID:ServiceToSaveDeviceDetail_All_Valid_Smoke_sid_id$",
+    "isActive": true,
+    "isItForRegistrationDevice": true,
+    "make": "abcdef",
+    "model": "FRO90000",
+    "partnerOrganizationName": "Techno",
+    "requesttime": "$TIMESTAMP$"
+}'
+      output: '{
+   "errors": [
+    {
+      "errorCode": "PMS_PRT_055"
+    }
+  ]
+}'

@@ -221,3 +221,30 @@ CreateDeviceDetail:
     }
   ]
 }'
+
+   Pms_ServiceToSaveDeviceDetail_ProviderIdOfAnotherPartner_Neg:
+      endPoint: /v1/partnermanager/devicedetail
+      uniqueIdentifier: TC_PMS_createServiceToSaveDeviceDetail_10
+      description: Validate that saving device details is rejected as not authorized when the device provider ID belongs to another partner
+      role: partnerdevice
+      restMethod: post
+      inputTemplate: pms/device/makeAndModel/create/createDeviceDetail
+      outputTemplate: pms/error
+      input: '{
+    "deviceProviderId": "$ID:PartnerSelfRegistration_Ftm_provider_All_Valid_Smoke_sid_partnerId$",
+    "deviceSubTypeCode": "Slap",
+    "deviceTypeCode": "Finger",
+    "id": "$RUNCONTEXT$device-id-owner-check",
+    "isItForRegistrationDevice": true,
+    "make": "abcde",
+    "model": "FRO90000",
+    "partnerOrganizationName": "PMS_API_ABC_ORG",
+    "requesttime": "$TIMESTAMP$"
+  }'
+      output: '{
+   "errors": [
+    {
+      "errorCode": "PMS_PRT_055"
+    }
+  ]
+}'

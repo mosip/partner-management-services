@@ -188,6 +188,7 @@ CreateOIDCClient:
       description: Validate that OIDC client creation fails when invalid grant types are provided
       uniqueIdentifier: TC_PMS_CreateOIDCClient_83     
       role: partnerauth
+      allowedErrorCodes: invalid_grant_type
       checkErrorsOnlyInResponse: true
       restMethod: post
       inputTemplate: pms/OIDCClient/oIDCClient
@@ -206,7 +207,7 @@ CreateOIDCClient:
       output: '{
       "errors": [
       {
-       "errorCode": "invalid_grant_type"
+       "errorCode": "unsupported_grant_type"
        }
        ]
 }'

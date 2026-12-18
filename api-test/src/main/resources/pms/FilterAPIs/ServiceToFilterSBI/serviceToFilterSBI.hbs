@@ -12,6 +12,18 @@
       {{#unless @last}},{{/unless}}
       	{{/each}}
     ]
+    {{#if optionalFilters}},
+    "optionalFilters": [
+    {{#each optionalFilters}}
+      {
+        "columnName": "{{columnName}}",
+        "type": "{{type}}",
+        "value": "{{value}}"
+      }
+      {{#unless @last}},{{/unless}}
+    {{/each}}
+    ]
+    {{/if}}
   },
   "requesttime": "2018-12-10T06:12:52.994Z",
   "version": "string"
