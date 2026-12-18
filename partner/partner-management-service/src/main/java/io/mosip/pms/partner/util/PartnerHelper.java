@@ -220,8 +220,7 @@ public class PartnerHelper {
     private String allowedCredentialTypes;
 
     /**
-     * Roles that skip the "does this partner id belong to me" check, but only on the policies API
-     * used by the credential service.
+     * Roles of internal services (e.g. credential service) that are allowed to skip the partner ownership check.
      */
     @Value("${mosip.pms.required.roles.internalservices:}")
     private List<String> internalServiceRoles;

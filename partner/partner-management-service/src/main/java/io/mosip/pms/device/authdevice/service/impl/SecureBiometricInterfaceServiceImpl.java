@@ -165,6 +165,7 @@ public class SecureBiometricInterfaceServiceImpl implements SecureBiometricInter
 	
 	@Override
 	public IdDto createSecureBiometricInterface(SecureBiometricInterfaceCreateDto sbiDto) {
+		partnerHelper.validateLoggedInUserAuthorization(sbiDto.getProviderId());
 		SecureBiometricInterface sbi = null;
 		SecureBiometricInterface entity = new SecureBiometricInterface();
 		IdDto dto = new IdDto();
@@ -266,6 +267,7 @@ public class SecureBiometricInterfaceServiceImpl implements SecureBiometricInter
 			throw new RequestException(SecureBiometricInterfaceConstant.SBI_NOT_FOUND.getErrorCode(),
 					String.format(SecureBiometricInterfaceConstant.SBI_NOT_FOUND.getErrorMessage(), dto.getId()));
 		}		
+		partnerHelper.validateLoggedInUserAuthorization(entity.getProviderId());
 		List<SecureBiometricInterface> existsRecordsFromDb = sbiRepository.findByProviderIdAndSwVersion(entity.getProviderId(), sbiupdateDto.getSwVersion());
 		if(!existsRecordsFromDb.isEmpty() && !existsRecordsFromDb.stream().anyMatch(s->s.getId().equals(sbiupdateDto.getId()))) {
 			auditUtil.auditRequest(
@@ -687,6 +689,8 @@ public class SecureBiometricInterfaceServiceImpl implements SecureBiometricInter
 
 	@Override
 	public FilterResponseCodeDto filterValues(FilterValueDto filterValueDto) {
+		filterValueDto.setOptionalFilters(
+				searchHelper.addLoggedInUserFilter(filterValueDto.getOptionalFilters(), "providerId"));
 		FilterResponseCodeDto filterResponseDto = new FilterResponseCodeDto();
 		List<ColumnCodeValue> columnValueList = new ArrayList<>();
 		if (filterColumnValidator.validate(FilterDto.class, filterValueDto.getFilters(), SecureBiometricInterface.class)) {

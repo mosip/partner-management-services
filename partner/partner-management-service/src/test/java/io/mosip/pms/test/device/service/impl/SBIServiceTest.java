@@ -1598,4 +1598,66 @@ public class SBIServiceTest {
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;
 	}
+
+	// ---- ownership (BOLA) checks ----
+
+	@Test
+	public void createSecureBiometricInterface_whenProviderIsNotLoggedInUser_throwsAndSavesNothing() throws Exception {
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization(Mockito.any());
+		try {
+			secureBiometricInterfaceService.createSecureBiometricInterface(sbicreatedto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(partnerHelper).validateLoggedInUserAuthorization(sbicreatedto.getProviderId());
+		Mockito.verify(sbiRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void updateSecureBiometricInterface_whenSbiBelongsToAnotherProvider_throwsAndSavesNothing() throws Exception {
+		SecureBiometricInterface othersSbi = new SecureBiometricInterface();
+		othersSbi.setId("121");
+		othersSbi.setProviderId("other-provider");
+		Mockito.doReturn(othersSbi).when(sbiRepository).findByIdAndIsDeletedFalseOrIsDeletedIsNull(Mockito.anyString());
+		Mockito.doThrow(io.mosip.pms.partner.exception.PartnerServiceException.class)
+				.when(partnerHelper).validateLoggedInUserAuthorization("other-provider");
+		try {
+			secureBiometricInterfaceService.updateSecureBiometricInterface(sbidto);
+			org.junit.Assert.fail("Expected ownership check to reject the request");
+		} catch (io.mosip.pms.partner.exception.PartnerServiceException e) {
+			// expected
+		}
+		Mockito.verify(sbiRepository, Mockito.never()).save(Mockito.any());
+	}
+
+	@Test
+	public void sbiFilterValues_usesFilterListFromSearchHelper() {
+		FilterValueDto dto = new FilterValueDto();
+		java.util.List<io.mosip.pms.common.dto.SearchFilter> returned = new java.util.ArrayList<>();
+		io.mosip.pms.common.dto.SearchFilter ownerFilter = new io.mosip.pms.common.dto.SearchFilter();
+		ownerFilter.setColumnName("providerId");
+		ownerFilter.setValue("123");
+		ownerFilter.setType("equals");
+		returned.add(ownerFilter);
+		Mockito.when(searchHelper.addLoggedInUserFilter(Mockito.any(), Mockito.eq("providerId"))).thenReturn(returned);
+
+		secureBiometricInterfaceService.filterValues(dto);
+
+		org.junit.Assert.assertSame(returned, dto.getOptionalFilters());
+	}
+
+	@Test
+	public void sbiFilterValues_rejectsFilterForSomeoneElse() {
+		Mockito.when(searchHelper.addLoggedInUserFilter(Mockito.any(), Mockito.eq("providerId")))
+				.thenThrow(new RequestException("PMS-MSD-396", "User not authorized."));
+		FilterValueDto dto = new FilterValueDto();
+		try {
+			secureBiometricInterfaceService.filterValues(dto);
+			org.junit.Assert.fail("Expected the filter for someone else to be rejected");
+		} catch (RequestException e) {
+			// expected
+		}
+	}
 }

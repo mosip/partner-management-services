@@ -170,6 +170,7 @@ public class FTPChipDetailServiceImpl implements FtpChipDetailService {
 	
 	@Override
 	public IdDto createFtpChipDetails(FtpChipDetailDto chipDetails) {
+		partnerHelper.validateLoggedInUserAuthorization(chipDetails.getFtpProviderId());
 		Partner partnerFromDb = partnerServiceRepository.findByIdAndIsDeletedFalseorIsDeletedIsNullAndIsActiveTrue(chipDetails.getFtpProviderId());
 		if(partnerFromDb == null) {
 			auditUtil.auditRequest(
@@ -258,6 +259,7 @@ public class FTPChipDetailServiceImpl implements FtpChipDetailService {
 			throw new RequestException(FoundationalTrustProviderErrorMessages.FTP_CHIP_ID_NOT_EXISTS.getErrorCode(),
 					FoundationalTrustProviderErrorMessages.FTP_CHIP_ID_NOT_EXISTS.getErrorMessage());			
 		}
+		partnerHelper.validateLoggedInUserAuthorization(chipDetail.get().getFtpProviderId());
 		FTPChipDetail uniqueChipDetail = ftpChipDetailRepository.findByUniqueKey(chipDetail.get().getFtpProviderId(),
 				chipDetails.getMake(), chipDetails.getModel());
 		if(uniqueChipDetail != null && !chipDetail.get().getFtpChipDetailId().equals(uniqueChipDetail.getFtpChipDetailId())){
@@ -330,6 +332,7 @@ public class FTPChipDetailServiceImpl implements FtpChipDetailService {
 	@Override
 	public FtpCertificateResponseDto uploadCertificate(FtpChipCertificateRequestDto ftpChipCertRequestDto)
 			throws JsonParseException, JsonMappingException, JsonProcessingException, IOException {
+		partnerHelper.validateLoggedInUserAuthorization(ftpChipCertRequestDto.getFtpProviderId());
 		Partner partnerFromDb = partnerServiceRepository.findByIdAndIsDeletedFalseorIsDeletedIsNullAndIsActiveTrue(ftpChipCertRequestDto.getFtpProviderId());
 		if(partnerFromDb == null) {
 			auditUtil.auditRequest(

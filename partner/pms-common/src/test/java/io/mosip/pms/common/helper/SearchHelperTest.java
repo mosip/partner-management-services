@@ -17,7 +17,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 public class SearchHelperTest {
@@ -111,6 +114,42 @@ public class SearchHelperTest {
 	public void validateLoggedInUserFilter_whenCallerIsAdmin_doesNotThrowEvenOnMismatch() {
 		mockLoggedInUser("admin-1", "PARTNER_ADMIN");
 		searchHelper.validateLoggedInUserFilter(List.of(partnerIdFilter("someone-else")), "partnerId");
+	}
+
+	@Test
+	public void addLoggedInUserFilter_whenNonAdminAndNoFilters_addsOwnFilter() {
+		mockLoggedInUser("authp25", "PARTNER");
+		List<SearchFilter> result = searchHelper.addLoggedInUserFilter(null, "partnerId");
+		assertEquals(1, result.size());
+		assertEquals("partnerId", result.get(0).getColumnName());
+		assertEquals("authp25", result.get(0).getValue());
+		assertEquals("equals", result.get(0).getType());
+	}
+
+	@Test
+	public void addLoggedInUserFilter_whenNonAdminWithOtherFilters_keepsThemAndAddsOwnFilter() {
+		mockLoggedInUser("authp25", "PARTNER");
+		SearchFilter unrelated = new SearchFilter();
+		unrelated.setColumnName("status");
+		unrelated.setValue("true");
+		List<SearchFilter> input = List.of(unrelated);
+		List<SearchFilter> result = searchHelper.addLoggedInUserFilter(input, "partnerId");
+		assertEquals(2, result.size());
+		assertEquals(1, input.size());
+	}
+
+	@Test(expected = RequestException.class)
+	public void addLoggedInUserFilter_whenNonAdminFiltersOnAnotherUser_throws() {
+		mockLoggedInUser("authp25", "PARTNER");
+		searchHelper.addLoggedInUserFilter(List.of(partnerIdFilter("auth-p1")), "partnerId");
+	}
+
+	@Test
+	public void addLoggedInUserFilter_whenCallerIsAdmin_returnsInputUnchanged() {
+		mockLoggedInUser("admin-1", "PARTNER_ADMIN");
+		assertNull(searchHelper.addLoggedInUserFilter(null, "partnerId"));
+		List<SearchFilter> input = List.of(partnerIdFilter("someone-else"));
+		assertSame(input, searchHelper.addLoggedInUserFilter(input, "partnerId"));
 	}
 
 	@Test
