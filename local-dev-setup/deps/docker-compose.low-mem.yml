@@ -1,0 +1,35 @@
+# Low-memory overlay (MOSIP-45836), local-only:
+#   docker compose -p pms-local -f docker-compose.yml -f docker-compose.low-mem.yml up -d --wait
+# Run it WITHOUT the `full` profile: the real keymanager is not started, WireMock answers the
+# keymanager calls from ./wiremock-keymanager-stub instead (canned test-only responses).
+services:
+
+  postgres:
+    mem_limit: 256m
+
+  config-server:
+    mem_limit: 256m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx160m
+
+  token-stub:
+    mem_limit: 64m
+
+  mock-service:
+    mem_limit: 192m
+    environment:
+      JAVA_OPTS: -Xmx128m
+    volumes:
+      - ./wiremock-keymanager-stub:/home/wiremock/mappings/keymanager-stub:ro
+
+  websub-stub:
+    mem_limit: 48m
+
+  audit-stub:
+    mem_limit: 48m
+
+  pms:
+    mem_limit: 640m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx384m
+      MOSIP_KERNEL_KEYMANAGER_URL: http://mock-service:8080

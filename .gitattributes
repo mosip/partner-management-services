@@ -1,0 +1,14 @@
+# Scoped line-ending rules for the local-run tooling (MOSIP-45836).
+# Nothing here matches files that existed before the tooling was added.
+/run-local.sh text eol=lf
+/run-local.bat text eol=crlf
+/local-dev-setup/**/*.sh text eol=lf
+/local-dev-setup/**/*.bat text eol=crlf
+/local-dev-setup/**/*.js text eol=lf
+/local-dev-setup/**/*.pem text eol=lf
+/local-dev-setup/**/*.jwt -text
+/local-dev-setup/**/*.sql text eol=lf
+/local-dev-setup/**/*.csv text eol=lf
+/local-dev-setup/**/*.properties text eol=lf
+/local-dev-setup/**/*.json text eol=lf
+/local-dev-setup/**/*.p12 binary

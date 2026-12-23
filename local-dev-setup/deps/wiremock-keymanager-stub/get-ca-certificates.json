@@ -1,0 +1,41 @@
+{
+  "id": "5b1c2a10-0007-4a00-8000-000000000005",
+  "name": "keymanager-stub-getCaCertificates",
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/keymanager/getCaCertificates"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": null,
+      "version": null,
+      "responsetime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+      "metadata": null,
+      "response": {
+        "pageNumber": 0,
+        "pageSize": 10,
+        "totalRecords": 1,
+        "totalPages": 1,
+        "allPartnerCertificates": [
+          {
+            "caCertificateType": "ROOT",
+            "certId": "local-stub-ca-cert",
+            "partnerDomain": "AUTH",
+            "issuedTo": "TEST-ONLY Local Stub CA (MOSIP-45836)",
+            "issuedBy": "TEST-ONLY Local Stub CA (MOSIP-45836)",
+            "certThumbprint": "a659cc9cbbc31e7e2dd60ec92a16a1a9f4f58934",
+            "validFromDate": "2026-11-30T00:00:00",
+            "validTillDate": "2126-11-01T00:00:00",
+            "uploadTime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss'}}",
+            "status": true
+          }
+        ]
+      },
+      "errors": []
+    }
+  }
+}

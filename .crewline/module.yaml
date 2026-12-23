@@ -1,0 +1,18 @@
+module: partner-management-services
+remotes:
+- https://github.com/mosip/partner-management-services.git
+verified_at:
+  commit: 12f3b0839595927d7537de5300f6b3532b9af297
+  date: '2026-11-27T07:34:15Z'
+stack:
+  maven_parent: partner/pom.xml
+  node_projects: []
+  ui_test_projects: []
+  api_test: true
+  system_test_projects: []
+roles:
+  development: development/local-context.md
+  qa:
+  - qa/module-context.md
+  - qa/known-issues.md
+  - qa/profile.yaml

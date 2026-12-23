@@ -1,0 +1,132 @@
+{
+  "mappings": [
+    {
+      "id": "5b1c2a10-0006-4a00-8000-000000000101",
+      "name": "esignet-invalid-redirect-uri",
+      "priority": 1,
+      "request": {
+        "method": "ANY",
+        "urlPathPattern": "/v1/esignet/client-mgmt/(oidc-client|oauth-client|client)(/[^/]+)?",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": "$.request.redirectUris[?(!(@ =~ /^[A-Za-z][A-Za-z0-9+.\\-]*:\\S+$/))]"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": null,
+          "version": null,
+          "responseTime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+          "response": null,
+          "errors": [
+            {
+              "errorCode": "invalid_redirect_uri",
+              "errorMessage": "invalid_redirect_uri"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5b1c2a10-0006-4a00-8000-000000000102",
+      "name": "esignet-invalid-grant-type",
+      "priority": 1,
+      "request": {
+        "method": "ANY",
+        "urlPathPattern": "/v1/esignet/client-mgmt/(oidc-client|oauth-client|client)(/[^/]+)?",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": "$.request.grantTypes[?(@ != 'authorization_code')]"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": null,
+          "version": null,
+          "responseTime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+          "response": null,
+          "errors": [
+            {
+              "errorCode": "invalid_grant_type",
+              "errorMessage": "invalid_grant_type"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5b1c2a10-0006-4a00-8000-000000000103",
+      "name": "esignet-invalid-client-auth",
+      "priority": 1,
+      "request": {
+        "method": "ANY",
+        "urlPathPattern": "/v1/esignet/client-mgmt/(oidc-client|oauth-client|client)(/[^/]+)?",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": "$.request.clientAuthMethods[?(@ != 'private_key_jwt')]"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": null,
+          "version": null,
+          "responseTime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+          "response": null,
+          "errors": [
+            {
+              "errorCode": "invalid_client_auth",
+              "errorMessage": "invalid_client_auth"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5b1c2a10-0006-4a00-8000-000000000104",
+      "name": "esignet-invalid-client-name-value",
+      "priority": 1,
+      "request": {
+        "method": "ANY",
+        "urlPathPattern": "/v1/esignet/client-mgmt/(oidc-client|oauth-client|client)(/[^/]+)?",
+        "bodyPatterns": [
+          {
+            "matches": "(?s).*\"clientNameLangMap\"\\s*:\\s*\\{[^}]*:\\s*\"\\s*\"[^}]*\\}.*"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": null,
+          "version": null,
+          "responseTime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+          "response": null,
+          "errors": [
+            {
+              "errorCode": "invalid_client_name_value",
+              "errorMessage": "invalid_client_name_value"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

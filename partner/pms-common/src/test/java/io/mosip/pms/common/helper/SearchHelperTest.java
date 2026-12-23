@@ -1,7 +1,7 @@
 package io.mosip.pms.common.helper;
 
-import io.mosip.kernel.openid.bridge.model.AuthUserDetails;
-import io.mosip.kernel.openid.bridge.model.MosipUserDto;
+import io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails;
+import io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto;
 import io.mosip.pms.common.dto.SearchFilter;
 import io.mosip.pms.common.exception.RequestException;
 import org.junit.After;

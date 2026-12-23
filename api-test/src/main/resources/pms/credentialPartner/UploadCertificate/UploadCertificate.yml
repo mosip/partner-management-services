@@ -65,7 +65,7 @@ uploadCert:
       input: '{
  	"requesttime": "$TIMESTAMP$",
   "certificateData": "$CACERT$",
-  "partnerId": "$ID:PartnerSelfRegistration_credentialpartner_ForCredentialTypeRole_All_Valid_sid_partnerId$"
+  "partnerId": "$ID:PartnerSelfRegistration_credentialpartner_ForCredentialTypeRole_All_Valid_Smoke_sid_partnerId$"
   }'
       output: ' {
       "status": "Upload Success."
@@ -82,7 +82,7 @@ uploadCert:
       input: '{
  	"requesttime": "$TIMESTAMP$",
   "certificateData": "$INTERCERT$",
-  "partnerId": "$ID:PartnerSelfRegistration_credentialpartner_ForCredentialTypeRole_All_Valid_sid_partnerId$"
+  "partnerId": "$ID:PartnerSelfRegistration_credentialpartner_ForCredentialTypeRole_All_Valid_Smoke_sid_partnerId$"
   }'
       output: ' {
       "status": "Upload Success."

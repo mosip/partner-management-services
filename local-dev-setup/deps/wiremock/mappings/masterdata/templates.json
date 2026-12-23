@@ -1,0 +1,33 @@
+{
+  "id": "5b1c2a10-0001-4a00-8000-000000000001",
+  "name": "masterdata-templates-get",
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/v1/masterdata/templates/[^/]+/[^/]+"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "id": null,
+      "version": null,
+      "responsetime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+      "metadata": null,
+      "response": {
+        "templates": [
+          {
+            "id": "local-stub-template",
+            "name": "{{request.path.[4]}}",
+            "description": "LOCAL STUB template (MOSIP-45836), not a MOSIP masterdata value",
+            "fileFormatCode": "txt",
+            "fileText": "LOCAL STUB email text for template {{request.path.[4]}}",
+            "templateTypeCode": "{{request.path.[4]}}",
+            "langCode": "{{request.path.[3]}}",
+            "isActive": true
+          }
+        ]
+      },
+      "errors": []
+    }
+  }
+}

@@ -13,7 +13,10 @@ function deleting_pms() {
       if [ $yn = "Y" ]
         then
           helm -n $NS delete pms-partner
-          helm -n $NS delete pms-policy
+          # pms-policy exists only on clusters installed before the partner/policy merge
+          if helm -n $NS status pms-policy > /dev/null 2>&1; then
+            helm -n $NS delete pms-policy
+          fi
           break
         else
           break

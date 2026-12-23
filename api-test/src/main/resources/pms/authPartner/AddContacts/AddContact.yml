@@ -51,7 +51,7 @@ AddContact:
       description: Validate that adding a contact fails when the contact number input parameter is missing
       role: partner
       restMethod: post
-      additionalDependencies: TC_PMS_createPartnerSelfRegistration_01	  
+      additionalDependencies: TC_PMS_createPartnerSelfRegistration_01
       inputTemplate: pms/authPartner/AddContacts/addContact
       outputTemplate: pms/error
       input: '{
@@ -75,7 +75,7 @@ AddContact:
       description: Validate that adding a contact fails when the email ID input parameter is missing
       role: partner
       restMethod: post
-      additionalDependencies: TC_PMS_createPartnerSelfRegistration_01	  
+      additionalDependencies: TC_PMS_createPartnerSelfRegistration_01
       inputTemplate: pms/authPartner/AddContacts/addContact
       outputTemplate: pms/error
       input: '{

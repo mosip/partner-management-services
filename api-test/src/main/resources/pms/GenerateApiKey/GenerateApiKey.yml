@@ -5,7 +5,7 @@ GenerateApiKey:
       role: partnerauth
       uniqueIdentifier: TC_PMS_GenerateApikey_01
       restMethod: patch
-      additionalDependencies: TC_PMS_createPartnerSelfRegistration_01	  
+      additionalDependencies: TC_PMS_createPartnerSelfRegistration_01
       inputTemplate: pms/GenerateApiKey/generateApiKey
       outputTemplate: pms/GenerateApiKey/generateApiKeyResult
       input: '{

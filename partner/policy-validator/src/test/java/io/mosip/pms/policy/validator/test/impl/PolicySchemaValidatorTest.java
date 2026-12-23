@@ -7,6 +7,8 @@ import java.io.FileInputStream;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 import org.apache.commons.io.IOUtils;
 import org.junit.Before;
@@ -43,14 +45,14 @@ public class PolicySchemaValidatorTest {
 	@Before
 	public void setUp() throws IOException {
 		classLoader = getClass().getClassLoader();
-		File schemaFile = new File(classLoader.getResource("data-share-policy-schema.json").getFile());
+		File schemaFile = new File(URLDecoder.decode(classLoader.getResource("data-share-policy-schema.json").getFile(), StandardCharsets.UTF_8));
 		InputStream is = new FileInputStream(schemaFile);
 		schemaJson = IOUtils.toString(is, "UTF-8");
 	}
 	
 	@Test
 	public void testValidatePoliciesSuccess() throws IOException, InvalidPolicySchemaException, PolicyIOException, PolicyObjectValidationFailedException {
-		File policyFile = new File(classLoader.getResource("sample-qr-code-policy.json").getFile());
+		File policyFile = new File(URLDecoder.decode(classLoader.getResource("sample-qr-code-policy.json").getFile(), StandardCharsets.UTF_8));
 		InputStream policyStream = new FileInputStream(policyFile);
 		String policyJson = IOUtils.toString(policyStream, "UTF-8");
 		boolean isValid=policySchemaValidator.validatePolicies(schemaJson, policyJson);
@@ -59,10 +61,10 @@ public class PolicySchemaValidatorTest {
 	
 	@Test(expected = InvalidPolicySchemaException.class)
 	public void testInvalidPolicySchemaException() throws IOException, InvalidPolicySchemaException, PolicyIOException, PolicyObjectValidationFailedException {
-		File policyFile = new File(classLoader.getResource("sample-qr-code-policy.json").getFile());
+		File policyFile = new File(URLDecoder.decode(classLoader.getResource("sample-qr-code-policy.json").getFile(), StandardCharsets.UTF_8));
 		InputStream policyStream = new FileInputStream(policyFile);
 		String policyJson = IOUtils.toString(policyStream, "UTF-8");
-		File schemaFile = new File(classLoader.getResource("data-share-policy-schema-invalid.json").getFile());
+		File schemaFile = new File(URLDecoder.decode(classLoader.getResource("data-share-policy-schema-invalid.json").getFile(), StandardCharsets.UTF_8));
 		InputStream is = new FileInputStream(schemaFile);
 		schemaJson = IOUtils.toString(is, "UTF-8");
        policySchemaValidator.validatePolicies(schemaJson, policyJson);
@@ -70,7 +72,7 @@ public class PolicySchemaValidatorTest {
 	}
 	@Test(expected = InvalidPolicySchemaException.class)
 	public void testValidateSchemaNull() throws IOException, InvalidPolicySchemaException, PolicyIOException, PolicyObjectValidationFailedException {
-		File policyFile = new File(classLoader.getResource("sample-qr-code-policy.json").getFile());
+		File policyFile = new File(URLDecoder.decode(classLoader.getResource("sample-qr-code-policy.json").getFile(), StandardCharsets.UTF_8));
 		InputStream policyStream = new FileInputStream(policyFile);
 		String policyJson = IOUtils.toString(policyStream, "UTF-8");
          policySchemaValidator.validatePolicies(null, policyJson);
@@ -79,10 +81,10 @@ public class PolicySchemaValidatorTest {
 	
 	@Test(expected = PolicyIOException.class)
 	public void testInvalidPolicy() throws IOException, InvalidPolicySchemaException, PolicyIOException, PolicyObjectValidationFailedException {
-		File policyFile = new File(classLoader.getResource("sample-qr-code-policy.json").getFile());
+		File policyFile = new File(URLDecoder.decode(classLoader.getResource("sample-qr-code-policy.json").getFile(), StandardCharsets.UTF_8));
 		InputStream policyStream = new FileInputStream(policyFile);
 		String policyJson = IOUtils.toString(policyStream, "UTF-8");
-		File schemaFile = new File(classLoader.getResource("data-share-policy-schema-invalid2.json").getFile());
+		File schemaFile = new File(URLDecoder.decode(classLoader.getResource("data-share-policy-schema-invalid2.json").getFile(), StandardCharsets.UTF_8));
 		InputStream is = new FileInputStream(schemaFile);
 		schemaJson = IOUtils.toString(is, "UTF-8");
 	    policySchemaValidator.validatePolicies(schemaJson, policyJson);

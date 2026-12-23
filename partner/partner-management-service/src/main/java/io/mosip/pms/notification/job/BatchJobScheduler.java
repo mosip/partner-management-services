@@ -4,15 +4,15 @@
  */
 package io.mosip.pms.notification.job;
 
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.JobParametersInvalidException;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
 import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -93,10 +93,10 @@ public class BatchJobScheduler {
 		try {
 			JobExecution jobExecution = jobLauncher.run(rootAndIntermediateCertificateExpiryJob, jobParam);
 
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException e) {
+				| InvalidJobParametersException e) {
 
 			log.error(LOGDISPLAY, "RootAndIntermediateCertificateExpiryJob failed", e.getMessage(), null);
 		}
@@ -110,10 +110,10 @@ public class BatchJobScheduler {
 		try {
 			JobExecution jobExecution = jobLauncher.run(partnerCertificateExpiryJob, jobParam);
 
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException e) {
+				| InvalidJobParametersException e) {
 
 			log.error(LOGDISPLAY, "PartnerCertificateExpiryJob failed", e.getMessage(), null);
 		}
@@ -127,10 +127,10 @@ public class BatchJobScheduler {
 		try {
 			JobExecution jobExecution = jobLauncher.run(deletePastNotificationsJob, jobParam);
 
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException e) {
+				| InvalidJobParametersException e) {
 
 			log.error(LOGDISPLAY, "deletePastNotificationsJob failed", e.getMessage(), null);
 		}
@@ -144,10 +144,10 @@ public class BatchJobScheduler {
 		try {
 			JobExecution jobExecution = jobLauncher.run(weeklyNotificationsJob, jobParam);
 
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException e) {
+				| InvalidJobParametersException e) {
 
 			log.error(LOGDISPLAY, "weeklyNotificationsJob failed", e.getMessage(), null);
 		}
@@ -161,10 +161,10 @@ public class BatchJobScheduler {
 		try {
 			JobExecution jobExecution = jobLauncher.run(ftmChipExpiryNotificationsJob, jobParam);
 
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException e) {
+				| InvalidJobParametersException e) {
 
 			log.error(LOGDISPLAY, "ftmChipExpiryNotificationsJob failed", e.getMessage(), null);
 		}
@@ -178,10 +178,10 @@ public class BatchJobScheduler {
 		try {
 			JobExecution jobExecution = jobLauncher.run(sbiExpiryNotificationsJob, jobParam);
 
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException e) {
+				| InvalidJobParametersException e) {
 
 			log.error(LOGDISPLAY, "sbiExpiryNotificationsJob failed", e.getMessage(), null);
 		}
@@ -195,10 +195,10 @@ public class BatchJobScheduler {
 		try {
 			JobExecution jobExecution = jobLauncher.run(apiKeyExpiryNotificationsJob, jobParam);
 
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException e) {
+				| InvalidJobParametersException e) {
 
 			log.error(LOGDISPLAY, "apiKeyExpiryNotificationsJob failed", e.getMessage(), null);
 		}
@@ -212,10 +212,10 @@ public class BatchJobScheduler {
 		try {
 			JobExecution jobExecution = jobLauncher.run(sbiExpiryAutoDeactivationJob, jobParam);
 
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				 | JobParametersInvalidException e) {
+				 | InvalidJobParametersException e) {
 
 			log.error(LOGDISPLAY, "sbiExpiryAutoDeactivationJob failed", e.getMessage(), null);
 		}
@@ -227,9 +227,9 @@ public class BatchJobScheduler {
 				.toJobParameters();
 		try {
 			JobExecution jobExecution = jobLauncher.run(apiKeyExpiryAutoDeactivationJob, jobParam);
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException e) {
+				| InvalidJobParametersException e) {
 			log.error(LOGDISPLAY, "ApiKeyExpiryAutoDeactivationJob failed", e.getMessage(), null);
 		}
 	}
@@ -240,9 +240,9 @@ public class BatchJobScheduler {
 				.toJobParameters();
 		try {
 			JobExecution jobExecution = jobLauncher.run(mispLicenseExpiryAutoDeactivationJob, jobParam);
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException e) {
+				| InvalidJobParametersException e) {
 			log.error(LOGDISPLAY, "MispLicenseExpiryAutoDeactivationJob failed", e.getMessage(), null);
 		}
 	}
@@ -253,9 +253,9 @@ public class BatchJobScheduler {
 				.toJobParameters();
 		try {
 			JobExecution jobExecution = jobLauncher.run(mispLicenseExpiryNotificationsJob, jobParam);
-			log.info(LOGDISPLAY, JOB_STATUS, jobExecution.getId().toString(), jobExecution.getStatus().toString());
+			log.info(LOGDISPLAY, JOB_STATUS, String.valueOf(jobExecution.getId()), jobExecution.getStatus().toString());
 		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
-				| JobParametersInvalidException e) {
+				| InvalidJobParametersException e) {
 			log.error(LOGDISPLAY, "MispLicenseExpiryNotificationsJob failed", e.getMessage(), null);
 		}
 	}

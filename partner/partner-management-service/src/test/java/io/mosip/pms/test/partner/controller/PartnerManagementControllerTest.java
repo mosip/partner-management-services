@@ -1,5 +1,7 @@
 package io.mosip.pms.test.partner.controller;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -42,9 +44,9 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -75,12 +77,13 @@ import io.mosip.pms.partner.request.dto.APIkeyStatusUpdateRequestDto;
 @SpringBootTest
 @AutoConfigureMockMvc
 @EnableWebMvc
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class PartnerManagementControllerTest {
 
 	@Autowired
 	private MockMvc mockMvc;
 
-	@MockBean
+	@MockitoBean
 	PartnerManagerService partnerManagementService;
 
 
@@ -112,10 +115,10 @@ public class PartnerManagementControllerTest {
 	@Qualifier("selfTokenRestTemplate")
 	private RestTemplate restTemplate;
 	
-	@MockBean
+	@MockitoBean
 	private AuditUtil audit;
 
-	@MockBean
+	@MockitoBean
 	RequestValidator requestValidator;
 	
 	@Before
@@ -127,7 +130,7 @@ public class PartnerManagementControllerTest {
 	@WithMockUser(roles = {"PARTNERMANAGER"})
 	public void partnerApiKeyToPolicyMappingsTest() throws Exception {
 		String partnerID = "67899";
-		String partnerAPIKey = "45678";
+		String apiKeyId = "45678";
 
 		PartnersPolicyMappingRequest partnersPolicyMappingRequest = new PartnersPolicyMappingRequest();
 		partnersPolicyMappingRequest.setNewPolicyID("456789");
@@ -141,9 +144,9 @@ public class PartnerManagementControllerTest {
 
 		PartnersPolicyMappingResponse partnersPolicyMappingResponse = new PartnersPolicyMappingResponse();
 		Mockito.when(partnerManagementService.updatePolicyAgainstApikey(partnersPolicyMappingRequest,partnerID,
-				partnerAPIKey)).thenReturn(partnersPolicyMappingResponse);
+				apiKeyId)).thenReturn(partnersPolicyMappingResponse);
 		
-		mockMvc.perform(put("/partners/67899/apikey/45678/policies").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(put("/v1/partnermanager/partners/67899/apikey/45678/policies").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	}
 	
@@ -165,7 +168,7 @@ public class PartnerManagementControllerTest {
 		request.setRequesttime(ZonedDateTime.now(ZoneOffset.UTC).toLocalDateTime());
 		request.setMetadata("{}");
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/partners/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/partners/12345").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(request))).andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
@@ -175,18 +178,18 @@ public class PartnerManagementControllerTest {
 		RetrievePartnerDetailsResponse retrievePartnerDetailsResponse = new RetrievePartnerDetailsResponse();
 		Mockito.when(partnerManagementService.getAllAuthEKYCPartnersForThePolicyGroup(Optional.empty()))
 				.thenReturn(retrievePartnerDetailsResponse);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partners")).andExpect(MockMvcResultMatchers.status().isOk());
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners")).andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
 	@Test
 	@WithMockUser(roles = {"PARTNERMANAGER"})
 	public void getValidatPartnerAPIKeyPatternAndExpiryTest() throws Exception {
 		String partnerID = "67899";
-		String PartnerAPIKey = "56789";
+		String apiKeyId = "56789";
 		PartnerAPIKeyToPolicyMappingsResponse partnerAPIKeyToPolicyMappingsResponse = new PartnerAPIKeyToPolicyMappingsResponse();
-		Mockito.when(partnerManagementService.getPartnerAPIKeyToPolicyMapping(partnerID, PartnerAPIKey))
+		Mockito.when(partnerManagementService.getPartnerAPIKeyToPolicyMapping(partnerID, apiKeyId))
 				.thenReturn(partnerAPIKeyToPolicyMappingsResponse);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partners/67899/apikey/56789"))
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/67899/apikey/56789"))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
 	
@@ -196,7 +199,7 @@ public class PartnerManagementControllerTest {
 		List<ApikeyRequests> apikeyRequests = new ArrayList<ApikeyRequests>();
 		Mockito.when(partnerManagementService.getAllPartnerAPIKeyRequestsAsReceivedByPartnerManagers())
 				.thenReturn(apikeyRequests);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partners/apikey"))
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/apikey"))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
 	
@@ -207,7 +210,7 @@ public class PartnerManagementControllerTest {
 		ApikeyRequests apikeyRequests = new ApikeyRequests();
 		Mockito.when(partnerManagementService.getTheRequestForPartnerAPIKeyToPolicyMappingsForGivenRequestId(APIKeyReqID))
 				.thenReturn(apikeyRequests);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partners/apikey/56789"))
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/apikey/56789"))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
 	
@@ -226,7 +229,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.approveRejectPartnerPolicyMapping(any(), any()))
 				.thenReturn("Success");
 		
-		mockMvc.perform(MockMvcRequestBuilders.put("/partners/policy/56789").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.put("/v1/partnermanager/partners/policy/56789").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(request))).andExpect(status().isOk());
 	}
 	
@@ -245,7 +248,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.updateAPIKeyStatus("1234","456",requestDto))
 				.thenReturn("Success");
 		
-		mockMvc.perform(MockMvcRequestBuilders.patch("/partners/1234/policy/456/apiKey/status").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/partners/1234/policy/456/apiKey/status").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(request))).andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
@@ -310,7 +313,7 @@ public class PartnerManagementControllerTest {
 		requestWrapper.setVersion("1.0");
 		Mockito.when(partnerManagementService.updateAPIKeyStatus("1234","456",apIkeyStatusUpdateRequestDto))
 				.thenReturn("Success");
-		mockMvc.perform(MockMvcRequestBuilders.patch("/partners/1234/policy/456/apiKey/status").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/partners/1234/policy/456/apiKey/status").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper))).andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
@@ -341,7 +344,7 @@ public class PartnerManagementControllerTest {
 
 		partnerManagementController.activateDeactivatePartnerAPIKey("1234", "456", requestWrapper);
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/partners/1234/policy/456/apiKey/status").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/partners/1234/policy/456/apiKey/status").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper))).andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
@@ -372,7 +375,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getPartnerDetails(anyString()))
 				.thenReturn(responseWrapper);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/admin-partners/{partnerId}", "samplePartnerId")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/admin-partners/{partnerId}", "samplePartnerId")
 						.contentType(MediaType.APPLICATION_JSON))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
@@ -385,7 +388,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getPartnerDetailsV2(anyString()))
 				.thenReturn(responseWrapper);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/admin-partners/v2/{partnerId}", "samplePartnerId")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/admin-partners/v2/{partnerId}", "samplePartnerId")
 						.contentType(MediaType.APPLICATION_JSON))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 
@@ -399,7 +402,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getAdminPartnersV2(any(), any(), any(), any(), any(PartnerFilterDto.class)))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/admin-partners/v2?sortFieldName=createdDateTime&sortType=desc&pageSize=8&pageNo=0&" +
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/admin-partners/v2?sortFieldName=createdDateTime&sortType=desc&pageSize=8&pageNo=0&" +
 						"partnerId=abc&partnerType=Auth_Partner&orgName=ABC&emailAddress=abc&certificateUploadStatus=not_uploaded&policyGroupName=default&isActive=false"))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 
@@ -425,7 +428,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getAdminPartners(sortFieldName, sortType, 0, pageSize, partnerFilterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/admin-partners?sortFieldName=createdDateTime&sortType=desc&pageSize=8&pageNo=0&" +
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/admin-partners?sortFieldName=createdDateTime&sortType=desc&pageSize=8&pageNo=0&" +
 						"partnerId=abc&partnerType=Auth_Partner&orgName=ABC&emailAddress=abc&certificateUploadStatus=not_uploaded&policyGroupName=default&isActive=false"))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
@@ -449,7 +452,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getAdminPartners(sortFieldName, sortType, pageNo, pageSize, partnerFilterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/admin-partners?sortFieldName=createdDateTime&sortType=desc&pageSize=8&pageNo=0&"))
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/admin-partners?sortFieldName=createdDateTime&sortType=desc&pageSize=8&pageNo=0&"))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
@@ -465,7 +468,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getAllApiKeyRequests(sortFieldName, sortType, pageNo, pageSize, apiKeyFilterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-api-keys")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-api-keys")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -491,7 +494,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getAllApiKeyRequests(sortFieldName, sortType, pageNo, pageSize, apiKeyFilterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-api-keys")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-api-keys")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -511,7 +514,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getAllApiKeyRequestsV2(sortFieldName, sortType, pageNo, pageSize, apiKeyFilterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-api-keys/v2")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-api-keys/v2")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -538,7 +541,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getAllApiKeyRequestsV2(sortFieldName, sortType, pageNo, pageSize, apiKeyFilterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-api-keys/v2")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-api-keys/v2")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -568,7 +571,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getAllPartnerPolicyRequests(sortFieldName, sortType, pageNo, pageSize, partnerPolicyRequestFilterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-policy-requests")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-policy-requests")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -586,7 +589,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getAllPartnerPolicyRequests(sortFieldName, sortType, pageNo, pageSize, partnerPolicyRequestFilterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-policy-requests")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-policy-requests")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -616,7 +619,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getAllPartnerPolicyRequests(sortFieldName, sortType, pageNo, pageSize, partnerPolicyRequestFilterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-policy-requests")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-policy-requests")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -636,7 +639,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getTrustCertificates(sortFieldName, sortType, pageNo, pageSize, filterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/trust-chain-certificates")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/trust-chain-certificates")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -662,7 +665,7 @@ public class PartnerManagementControllerTest {
 
 		Mockito.when(partnerManagementService.getTrustCertificates(sortFieldName, sortType, pageNo, pageSize, filterDto))
 				.thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/trust-chain-certificates")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/trust-chain-certificates")
 						.param("sortFieldName", sortFieldName)
 						.param("sortType", sortType)
 						.param("pageNo", String.valueOf(pageNo))
@@ -675,7 +678,7 @@ public class PartnerManagementControllerTest {
 	public void downloadRootCertificateTest() throws Exception {
 		ResponseWrapperV2<TrustCertificateResponseDto> responseWrapper = new ResponseWrapperV2<>();
 		Mockito.when(partnerManagementService.downloadTrustCertificates(anyString())).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/trust-chain-certificates/{certificateId}/certificateFile", "123")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/trust-chain-certificates/{certificateId}/certificateFile", "123")
 						.contentType(MediaType.APPLICATION_JSON))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
@@ -685,7 +688,7 @@ public class PartnerManagementControllerTest {
 	public void downloadRootCertificateTest_InvalidCertificateId() throws Exception {
 		ResponseWrapperV2<TrustCertificateResponseDto> responseWrapper = new ResponseWrapperV2<>();
 		Mockito.when(partnerManagementService.downloadTrustCertificates(anyString())).thenReturn(responseWrapper);
-		mockMvc.perform(MockMvcRequestBuilders.get("/trust-chain-certificates/{certificateId}/certificateFile", "123_invalid")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/trust-chain-certificates/{certificateId}/certificateFile", "123_invalid")
 						.contentType(MediaType.APPLICATION_JSON))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
@@ -722,7 +725,7 @@ public class PartnerManagementControllerTest {
 		ResponseWrapperV2<Object> errorResponseWrapper = new ResponseWrapperV2<>();
 		Mockito.when(requestValidator.validate(any(), any())).thenReturn(Optional.of(errorResponseWrapper));
 		Mockito.when(partnerManagementService.linkPolicyGroup(anyString(), any())).thenReturn(getResponseWrapper());
-		mockMvc.perform(MockMvcRequestBuilders.post("/123/policy-group").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/123/policy-group").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(getRequestWrapper()))).andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
@@ -731,7 +734,7 @@ public class PartnerManagementControllerTest {
 	public void linkPolicyGroupTest_InvalidRequest() throws Exception {
 		Mockito.when(requestValidator.validate(any(), any())).thenReturn(Optional.empty());
 		Mockito.when(partnerManagementService.linkPolicyGroup(anyString(), any())).thenReturn(getResponseWrapper());
-		mockMvc.perform(MockMvcRequestBuilders.post("/123/policy-group").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
+		mockMvc.perform(MockMvcRequestBuilders.post("/v1/partnermanager/123/policy-group").with(csrf()).contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(getRequestWrapper()))).andExpect(status().isOk());
 	}
 
@@ -746,7 +749,7 @@ public class PartnerManagementControllerTest {
 		ResponseWrapperV2<io.mosip.pms.partner.response.dto.APIKeyUpdateResponseDto> errorResponse = new ResponseWrapperV2<>();
 		Mockito.doReturn(Optional.of(errorResponse)).when(requestValidator).validate(anyString(), any());
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/partners/partner123/policies/policy456/api-keys/apiKeyName123").with(csrf())
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/partners/partner123/policies/policy456/api-keys/apiKeyName123").with(csrf())
 				.contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper)))
 				.andExpect(status().isOk());
@@ -764,7 +767,7 @@ public class PartnerManagementControllerTest {
 		Mockito.doReturn(Optional.empty()).when(requestValidator).validate(anyString(), any());
 		Mockito.when(partnerManagementService.updateAPIKey(anyString(), anyString(), anyString(), any())).thenReturn(response);
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/partners/partner123/policies/policy456/api-keys/apiKeyName123").with(csrf())
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/partners/partner123/policies/policy456/api-keys/apiKeyName123").with(csrf())
 				.contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper)))
 				.andExpect(status().isOk());
@@ -784,7 +787,7 @@ public class PartnerManagementControllerTest {
 		Mockito.doReturn(Optional.empty()).when(requestValidator).validate(anyString(), any());
 		Mockito.when(partnerManagementService.updateAPIKey(anyString(), anyString(), anyString(), any())).thenReturn(response);
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/partners/partner123/policies/policy456/api-keys/apiKeyName123").with(csrf())
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/partners/partner123/policies/policy456/api-keys/apiKeyName123").with(csrf())
 				.contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper)))
 				.andExpect(status().isOk());
@@ -803,7 +806,7 @@ public class PartnerManagementControllerTest {
 		Mockito.doReturn(Optional.empty()).when(requestValidator).validate(anyString(), any());
 		Mockito.when(partnerManagementService.updateAPIKey(anyString(), anyString(), anyString(), any())).thenReturn(response);
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/partners/partner123/policies/policy456/api-keys/apiKeyName123").with(csrf())
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/partners/partner123/policies/policy456/api-keys/apiKeyName123").with(csrf())
 				.contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper)))
 				.andExpect(status().isOk());
@@ -821,7 +824,7 @@ public class PartnerManagementControllerTest {
 		Mockito.doReturn(Optional.empty()).when(requestValidator).validate(anyString(), any());
 		Mockito.when(partnerManagementService.updateAPIKey(anyString(), anyString(), anyString(), any())).thenReturn(response);
 
-		mockMvc.perform(MockMvcRequestBuilders.patch("/partners/partner123/policies/policy456/api-keys/apiKeyName123").with(csrf())
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/partners/partner123/policies/policy456/api-keys/apiKeyName123").with(csrf())
 				.contentType(MediaType.APPLICATION_JSON_VALUE)
 				.content(objectMapper.writeValueAsString(requestWrapper)))
 				.andExpect(status().isOk());
@@ -831,7 +834,7 @@ public class PartnerManagementControllerTest {
 	@WithMockUser(roles = {"PARTNER_ADMIN"})
 	public void getAllPartnersWithVeryLargePageNoReturnsValidationError() throws Exception {
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/admin-partners")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/admin-partners")
 						.param("pageNo", "4567890908909")
 						.param("pageSize", "8")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -848,7 +851,7 @@ public class PartnerManagementControllerTest {
 	@WithMockUser(roles = {"PARTNER_ADMIN"})
 	public void getAllPartnerPolicyRequestsWithVeryLargePageNoReturnsValidationError() throws Exception {
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-policy-requests")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-policy-requests")
 						.param("pageNo", "4567890908909")
 						.param("pageSize", "8")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -865,7 +868,7 @@ public class PartnerManagementControllerTest {
 	@WithMockUser(roles = {"PARTNER_ADMIN"})
 	public void getAllApiKeyRequestsWithVeryLargePageNoReturnsValidationError() throws Exception {
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-api-keys")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-api-keys")
 						.param("pageNo", "4567890908909")
 						.param("pageSize", "8")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -882,7 +885,7 @@ public class PartnerManagementControllerTest {
 	@WithMockUser(roles = {"PARTNER_ADMIN"})
 	public void getAllApiKeyRequestsV2WithVeryLargePageNoReturnsValidationError() throws Exception {
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-api-keys/v2")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-api-keys/v2")
 						.param("pageNo", "4567890908909")
 						.param("pageSize", "8")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -899,7 +902,7 @@ public class PartnerManagementControllerTest {
 	@WithMockUser(roles = {"PARTNER_ADMIN"})
 	public void getBioextractorConfigurationsWithVeryLargePageNoReturnsValidationError() throws Exception {
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/bio-extractor-configurations")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/bio-extractor-configurations")
 						.param("pageNo", "4567890908909")
 						.param("pageSize", "8")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -917,7 +920,7 @@ public class PartnerManagementControllerTest {
 	public void getPartnersDeatilsTest() throws Exception {
 		PartnerDetailsResponse partnerDetailsResponse = new PartnerDetailsResponse();
 		Mockito.when(partnerManagementService.getPartners(any())).thenReturn(partnerDetailsResponse);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partners/v2")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/v2")
 				.param("partnerType", "Auth_Partner"))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
@@ -927,7 +930,7 @@ public class PartnerManagementControllerTest {
 	public void getPartnersDeatilsTestWithoutPartnerType() throws Exception {
 		PartnerDetailsResponse partnerDetailsResponse = new PartnerDetailsResponse();
 		Mockito.when(partnerManagementService.getPartners(Optional.empty())).thenReturn(partnerDetailsResponse);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partners/v2"))
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/v2"))
 				.andExpect(MockMvcResultMatchers.status().isOk());
 	}
 
@@ -936,7 +939,7 @@ public class PartnerManagementControllerTest {
 	public void getPartnersDeatilsTestResponseValidation() throws Exception {
 		PartnerDetailsResponse partnerDetailsResponse = new PartnerDetailsResponse();
 		Mockito.when(partnerManagementService.getPartners(Optional.of("Auth_Partner"))).thenReturn(partnerDetailsResponse);
-		mockMvc.perform(MockMvcRequestBuilders.get("/partners/v2")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partners/v2")
 				.param("partnerType", "Auth_Partner"))
 				.andExpect(MockMvcResultMatchers.status().isOk())
 				.andExpect(MockMvcResultMatchers.jsonPath("$.id").value("mosip.partnermanagement.partners.retrieve"))
@@ -955,7 +958,7 @@ public class PartnerManagementControllerTest {
 		Mockito.doReturn(Optional.empty()).when(requestValidator).validate(anyString(), any());
 		Mockito.when(partnerManagementService.createBioextractorConfiguration(any())).thenReturn(responseWrapper);
 
-		mockMvc.perform(post("/bio-extractor-configurations").with(csrf())
+		mockMvc.perform(post("/v1/partnermanager/bio-extractor-configurations").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(buildBioextractorConfigRequestWrapper())))
 				.andExpect(status().isOk());
@@ -969,7 +972,7 @@ public class PartnerManagementControllerTest {
 		RequestWrapperV2<BioextractorConfigurationRequestDto> wrapper = buildBioextractorConfigRequestWrapper();
 		wrapper.getRequest().setBioextractorProviderName("Provider<Bad>");
 
-		mockMvc.perform(post("/bio-extractor-configurations").with(csrf())
+		mockMvc.perform(post("/v1/partnermanager/bio-extractor-configurations").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(wrapper)))
 				.andExpect(status().isOk())
@@ -983,7 +986,7 @@ public class PartnerManagementControllerTest {
 		ResponseWrapperV2<BioextractorConfigurationResponseDto> errorWrapper = new ResponseWrapperV2<>();
 		Mockito.doReturn(Optional.of(errorWrapper)).when(requestValidator).validate(anyString(), any());
 
-		mockMvc.perform(post("/bio-extractor-configurations").with(csrf())
+		mockMvc.perform(post("/v1/partnermanager/bio-extractor-configurations").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(buildBioextractorConfigRequestWrapper())))
 				.andExpect(status().isOk());
@@ -1009,7 +1012,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getBioextractorConfigurations(any(), any(), any(), any(), any(BioextractorConfigurationFilterDto.class)))
 				.thenReturn(responseWrapper);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/bio-extractor-configurations")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/bio-extractor-configurations")
 						.param("sortFieldName", "createdDateTime")
 						.param("sortType", "desc")
 						.param("pageNo", "0")
@@ -1034,7 +1037,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getBioextractorConfigurationById("cfg-id-1"))
 				.thenReturn(responseWrapper);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/bio-extractor-configurations/{bioExtractorConfigurationId}", "cfg-id-1")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/bio-extractor-configurations/{bioExtractorConfigurationId}", "cfg-id-1")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
 				.andExpect(status().isOk());
 		verify(partnerManagementService, times(1)).getBioextractorConfigurationById("cfg-id-1");
@@ -1047,7 +1050,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getBioextractorConfigurationById("missing-id"))
 				.thenReturn(errorWrapper);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/bio-extractor-configurations/{bioExtractorConfigurationId}", "missing-id")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/bio-extractor-configurations/{bioExtractorConfigurationId}", "missing-id")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
 				.andExpect(status().isOk());
 		verify(partnerManagementService, times(1)).getBioextractorConfigurationById("missing-id");
@@ -1056,7 +1059,7 @@ public class PartnerManagementControllerTest {
 	@Test
 	@WithMockUser(roles = {"PARTNERMANAGER"})
 	public void getBioextractorConfigurationByIdWithPartnerManagerRoleTest() throws Exception {
-		mockMvc.perform(MockMvcRequestBuilders.get("/bio-extractor-configurations/{bioExtractorConfigurationId}", "cfg-id-1")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/bio-extractor-configurations/{bioExtractorConfigurationId}", "cfg-id-1")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
 				.andExpect(status().isOk());
 		verify(partnerManagementService, never()).getBioextractorConfigurationById(anyString());
@@ -1074,7 +1077,7 @@ public class PartnerManagementControllerTest {
 		Mockito.doReturn(Optional.empty()).when(requestValidator).validate(anyString(), any());
 		Mockito.when(partnerManagementService.deleteBioextractorConfiguration(anyString(), any())).thenReturn(responseWrapper);
 		
-		mockMvc.perform(MockMvcRequestBuilders.patch("/bio-extractor-configurations/{bioExtractorConfigurationId}", "cfg-id-1").with(csrf())
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/bio-extractor-configurations/{bioExtractorConfigurationId}", "cfg-id-1").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(buildBioextractorConfigDeleteRequestWrapper())))
 				.andExpect(status().isOk());
@@ -1087,7 +1090,7 @@ public class PartnerManagementControllerTest {
 		ResponseWrapperV2<BioextractorConfigurationResponseDto> errorWrapper = new ResponseWrapperV2<>();
 		Mockito.doReturn(Optional.of(errorWrapper)).when(requestValidator).validate(anyString(), any());
 		
-		mockMvc.perform(MockMvcRequestBuilders.patch("/bio-extractor-configurations/{bioExtractorConfigurationId}", "cfg-id-1").with(csrf())
+		mockMvc.perform(MockMvcRequestBuilders.patch("/v1/partnermanager/bio-extractor-configurations/{bioExtractorConfigurationId}", "cfg-id-1").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(buildBioextractorConfigDeleteRequestWrapper())))
 				.andExpect(status().isOk());
@@ -1100,7 +1103,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getPartnerPolicyRequestBioExtractors("req-1"))
 				.thenReturn(new io.mosip.pms.partner.response.dto.BioExtractorsResponseWrapperV2());
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-policy-requests/{requestId}/bio-extractors-request", "req-1")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-policy-requests/{requestId}/bio-extractors-request", "req-1")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
 				.andExpect(status().isOk());
 		verify(partnerManagementService, times(1)).getPartnerPolicyRequestBioExtractors("req-1");
@@ -1112,7 +1115,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getPartnerPolicyRequestCredentialTypes("req-1"))
 				.thenReturn(new io.mosip.pms.partner.response.dto.CredentialTypesResponseWrapperV2());
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-policy-requests/{requestId}/credential-types-request", "req-1")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-policy-requests/{requestId}/credential-types-request", "req-1")
 						.contentType(MediaType.APPLICATION_JSON_VALUE))
 				.andExpect(status().isOk());
 		verify(partnerManagementService, times(1)).getPartnerPolicyRequestCredentialTypes("req-1");
@@ -1123,7 +1126,7 @@ public class PartnerManagementControllerTest {
 	public void submitCredentialTypesRequestTest() throws Exception {
 		Mockito.when(partnerManagementService.submitCredentialTypesRequest(eq("req-1"), any(CredentialTypeRequestDto.class)))
 				.thenReturn("ok");
-		mockMvc.perform(post("/partner-policy-requests/{requestId}/credential-types-request", "req-1").with(csrf())
+		mockMvc.perform(post("/v1/partnermanager/partner-policy-requests/{requestId}/credential-types-request", "req-1").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(createSubmitCredentialTypesRequest())))
 				.andExpect(status().isOk());
@@ -1137,7 +1140,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getBioextractorConfigurations(any(), any(), any(), any(), any()))
 				.thenReturn(response);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/bio-extractor-configurations")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/bio-extractor-configurations")
 						.param("sortFieldName", "cr_dtimes")
 						.param("sortType", "desc")
 						.param("pageNo", "0")
@@ -1153,7 +1156,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getAdminPartners(any(), any(), any(), any(), any()))
 				.thenReturn(response);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/admin-partners")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/admin-partners")
 						.param("pageNo", "0")
 						.param("pageSize", "8")
 						.param("status", "active")
@@ -1168,7 +1171,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getAllPartnerPolicyRequests(any(), any(), any(), any(), any()))
 				.thenReturn(response);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-policy-requests")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-policy-requests")
 						.param("pageNo", "0")
 						.param("pageSize", "10")
 						.param("partnerId", "p1")
@@ -1200,7 +1203,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getAllApiKeyRequestsV2(any(), any(), any(), any(), any()))
 				.thenReturn(response);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-api-keys/v2")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-api-keys/v2")
 						.param("pageNo", "0")
 						.param("pageSize", "10")
 						.param("partnerType", " ")
@@ -1215,7 +1218,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getAllApiKeyRequestsV2(any(), any(), any(), any(), any()))
 				.thenReturn(response);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/partner-api-keys/v2")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/partner-api-keys/v2")
 						.param("pageNo", "0")
 						.param("pageSize", "10")
 						.param("partnerType", "Auth_Partner")
@@ -1229,7 +1232,7 @@ public class PartnerManagementControllerTest {
 	public void submitBioExtractorsRequestTest() throws Exception {
 		when(partnerManagementService.submitBioExtractorsRequest(eq("req-1"), any(BioExtractorsRequestDto.class)))
 				.thenReturn("Bio extract request submitted successfully.");
-		mockMvc.perform(post("/partner-policy-requests/req-1/bio-extractors-request").with(csrf())
+		mockMvc.perform(post("/v1/partnermanager/partner-policy-requests/req-1/bio-extractors-request").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(createSubmitBioExtractorsRequest())))
 				.andExpect(status().isOk());
@@ -1242,7 +1245,7 @@ public class PartnerManagementControllerTest {
 		RequestWrapperV2<BioExtractorsRequestDto> wrapper = createSubmitBioExtractorsRequest();
 		wrapper.getRequest().getExtractors().get(0).setExtractorProvider("Provider<Bad>");
 
-		mockMvc.perform(post("/partner-policy-requests/req-1/bio-extractors-request").with(csrf())
+		mockMvc.perform(post("/v1/partnermanager/partner-policy-requests/req-1/bio-extractors-request").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(wrapper)))
 				.andExpect(status().isOk())
@@ -1259,7 +1262,7 @@ public class PartnerManagementControllerTest {
 		extractors.add(null);
 		wrapper.getRequest().setExtractors(extractors);
 
-		mockMvc.perform(post("/partner-policy-requests/req-1/bio-extractors-request").with(csrf())
+		mockMvc.perform(post("/v1/partnermanager/partner-policy-requests/req-1/bio-extractors-request").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(wrapper)))
 				.andExpect(MockMvcResultMatchers.status().isBadRequest())
@@ -1293,7 +1296,7 @@ public class PartnerManagementControllerTest {
 		Mockito.when(partnerManagementService.getBioextractorConfigurations(any(), any(), any(), any(), any()))
 				.thenReturn(response);
 
-		mockMvc.perform(MockMvcRequestBuilders.get("/bio-extractor-configurations")
+		mockMvc.perform(MockMvcRequestBuilders.get("/v1/partnermanager/bio-extractor-configurations")
 						.param("sortFieldName", "cr_dtimes")
 						.param("sortType", "desc")
 						.param("pageNo", "0")

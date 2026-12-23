@@ -427,7 +427,11 @@ istio:
   gateways:
     - istio-system/public
     - istio-system/internal
-  prefix: /v1/partnermanager
+  ## One service serves the partner and the policy APIs (policy-management-service merged into
+  ## partner-management-service). Every prefix below is routed to this chart's service.
+  prefixes:
+    - /v1/partnermanager
+    - /v1/policymanager
   corsPolicy:
     allowOrigins:
       - prefix: https://pmp.sandbox.xyz.net

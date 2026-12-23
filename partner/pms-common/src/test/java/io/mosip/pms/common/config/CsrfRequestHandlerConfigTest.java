@@ -23,7 +23,7 @@ import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.session.SessionManagementFilter;
 import org.springframework.security.web.util.matcher.AndRequestMatcher;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -180,7 +180,7 @@ public class CsrfRequestHandlerConfigTest {
 	public void adapterIgnoreListIsKept() throws Exception {
 		CsrfFilter filter = new CsrfFilter(CookieCsrfTokenRepository.withHttpOnlyFalse());
 		filter.setRequireCsrfProtectionMatcher(new AndRequestMatcher(CsrfFilter.DEFAULT_CSRF_MATCHER,
-				new NegatedRequestMatcher(new AntPathRequestMatcher("/ignored/**"))));
+				new NegatedRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/ignored/**"))));
 		filter = (CsrfFilter) postProcessor.postProcessBeforeInitialization(filter, "csrfFilter");
 
 		MockHttpServletRequest ignored = new MockHttpServletRequest("POST", "/ignored/x");

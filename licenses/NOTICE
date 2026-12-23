@@ -17,7 +17,7 @@ their respective licenses. This is a legal requirement for distribution.
 Package: Git Commit ID Maven Plugin
 Group ID: pl.project13.maven
 Artifact ID: git-commit-id-plugin
-Version: 3.0.1
+Version: 4.9.10
 Copyright: (C) 2007 Free Software Foundation, Inc.
 License: GNU Lesser General Public License v3.0 (LGPL-3.0-only)
 Full License: https://www.gnu.org/licenses/lgpl-3.0.html
@@ -45,7 +45,7 @@ provision of source code access. See license text for full requirements.
 Package: JUnit Vintage Engine (JUnit 5)
 Group ID: org.junit.vintage
 Artifact ID: junit-vintage-engine
-Version: Managed by kernel-bom 1.3.0-SNAPSHOT
+Version: Managed by Spring Boot 4.1.2
 Copyright: (C) 2015-present JUnit Team and Contributors
 License: Eclipse Public License 2.0 (EPL-2.0)
 Full License: https://www.eclipse.org/legal/epl-2.0/
@@ -78,7 +78,7 @@ distributed with binary releases but are included here for completeness.
 Package: Maven Jar Plugin
 Group ID: org.apache.maven.plugins
 Artifact ID: maven-jar-plugin
-Version: 3.0.2
+Version: 3.5.1 (managed by Spring Boot 4.1.2)
 Copyright: 2001-2019 The Apache Software Foundation
 License: Apache License 2.0 (Apache-2.0)
 Full License: https://www.apache.org/licenses/LICENSE-2.0
@@ -89,7 +89,7 @@ Homepage: https://maven.apache.org/plugins/maven-jar-plugin/
 Package: Maven Javadoc Plugin
 Group ID: org.apache.maven.plugins
 Artifact ID: maven-javadoc-plugin
-Version: 3.2.0
+Version: 3.12.0
 Copyright: 2001-2019 The Apache Software Foundation
 License: Apache License 2.0 (Apache-2.0)
 Full License: https://www.apache.org/licenses/LICENSE-2.0
@@ -100,7 +100,7 @@ Homepage: https://maven.apache.org/plugins/maven-javadoc-plugin/
 Package: Maven Surefire Plugin
 Group ID: org.apache.maven.plugins
 Artifact ID: maven-surefire-plugin
-Version: 2.22.0
+Version: 3.5.6 (managed by Spring Boot 4.1.2)
 Copyright: 2001-2019 The Apache Software Foundation
 License: Apache License 2.0 (Apache-2.0)
 Full License: https://www.apache.org/licenses/LICENSE-2.0
@@ -111,7 +111,7 @@ Homepage: https://maven.apache.org/surefire/maven-surefire-plugin/
 Package: Maven Compiler Plugin
 Group ID: org.apache.maven.plugins
 Artifact ID: maven-compiler-plugin
-Version: 3.8.0
+Version: 3.13.0
 Copyright: 2001-2019 The Apache Software Foundation
 License: Apache License 2.0 (Apache-2.0)
 Full License: https://www.apache.org/licenses/LICENSE-2.0
@@ -122,7 +122,7 @@ Homepage: https://maven.apache.org/plugins/maven-compiler-plugin/
 Package: Maven Source Plugin
 Group ID: org.apache.maven.plugins
 Artifact ID: maven-source-plugin
-Version: 2.2.1
+Version: 3.4.0 (managed by Spring Boot 4.1.2)
 Copyright: 2001-2019 The Apache Software Foundation
 License: Apache License 2.0 (Apache-2.0)
 Full License: https://www.apache.org/licenses/LICENSE-2.0
@@ -133,7 +133,7 @@ Homepage: https://maven.apache.org/plugins/maven-source-plugin/
 Package: Maven GPG Plugin
 Group ID: org.apache.maven.plugins
 Artifact ID: maven-gpg-plugin
-Version: 1.5
+Version: 3.2.4
 Copyright: 2001-2019 The Apache Software Foundation
 License: Apache License 2.0 (Apache-2.0)
 Full License: https://www.apache.org/licenses/LICENSE-2.0
@@ -168,7 +168,7 @@ Homepage: https://maven.apache.org/plugins/maven-deploy-plugin/
 Package: Spring Boot Maven Plugin
 Group ID: org.springframework.boot
 Artifact ID: spring-boot-maven-plugin
-Version: 3.2.3
+Version: 4.1.2
 Copyright: (C) 2002-2024 VMware, Inc. (formerly Pivotal Software, Inc.)
 License: Apache License 2.0 (Apache-2.0)
 Full License: https://www.apache.org/licenses/LICENSE-2.0
@@ -208,7 +208,7 @@ Homepage: https://github.com/javaswift/joss
 Package: PowerMock API Mockito2
 Group ID: org.powermock
 Artifact ID: powermock-api-mockito2
-Version: Managed by kernel-bom 1.3.0-SNAPSHOT
+Version: Managed by Spring Boot 4.1.2 (not resolved in the PMS runtime tree)
 Copyright: PowerMock contributors
 License: Apache License 2.0 (Apache-2.0)
 Full License: https://www.apache.org/licenses/LICENSE-2.0
@@ -219,7 +219,7 @@ Homepage: https://github.com/powermock/powermock
 Package: PowerMock Module JUnit4
 Group ID: org.powermock
 Artifact ID: powermock-module-junit4
-Version: Managed by kernel-bom 1.3.0-SNAPSHOT
+Version: Managed by Spring Boot 4.1.2 (not resolved in the PMS runtime tree)
 Copyright: PowerMock contributors
 License: Apache License 2.0 (Apache-2.0)
 Full License: https://www.apache.org/licenses/LICENSE-2.0
@@ -254,7 +254,7 @@ Apache License 2.0 Requirements:
 Package: Lombok
 Group ID: org.projectlombok
 Artifact ID: lombok
-Version: Managed by kernel-bom 1.3.0-SNAPSHOT
+Version: Managed by Spring Boot 4.1.2
 Copyright: (C) 2009-2021 The Project Lombok Authors
 Additional Components:
   - ASM bytecode framework: Copyright (C) 2000-2011 INRIA, France Telecom
@@ -267,7 +267,7 @@ Homepage: https://projectlombok.org/
 Package: Mockito Core
 Group ID: org.mockito
 Artifact ID: mockito-core
-Version: 3.3.3
+Version: Managed by Spring Boot 4.1.2
 Copyright: (C) 2007-present Mockito contributors
 License: MIT License
 Full License: https://opensource.org/licenses/MIT
@@ -299,18 +299,7 @@ MIT License Requirements:
 Package: MOSIP Kernel Core
 Group ID: io.mosip.kernel
 Artifact ID: kernel-core
-Version: 1.3.0-SNAPSHOT
-Copyright: (C) 2018-present MOSIP (Modular Open Source Identity Platform)
-License: Mozilla Public License 2.0 (MPL-2.0)
-Full License: https://www.mozilla.org/en-US/MPL/2.0/
-Homepage: https://github.com/mosip/commons
-
---------------------------------------------------------------------------------
-
-Package: MOSIP Kernel BOM
-Group ID: io.mosip.kernel
-Artifact ID: kernel-bom
-Version: 1.3.0-SNAPSHOT
+Version: 1.4.1-20261130.073109-15
 Copyright: (C) 2018-present MOSIP (Modular Open Source Identity Platform)
 License: Mozilla Public License 2.0 (MPL-2.0)
 Full License: https://www.mozilla.org/en-US/MPL/2.0/
@@ -321,7 +310,7 @@ Homepage: https://github.com/mosip/commons
 Package: MOSIP Kernel Keymanager Service
 Group ID: io.mosip.kernel
 Artifact ID: kernel-keymanager-service
-Version: 1.3.0-SNAPSHOT
+Version: not a PMS dependency (kernel 1.4.1 reference only)
 Copyright: (C) 2018-present MOSIP (Modular Open Source Identity Platform)
 License: Mozilla Public License 2.0 (MPL-2.0)
 Full License: https://www.mozilla.org/en-US/MPL/2.0/

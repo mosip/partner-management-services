@@ -11,7 +11,7 @@ DeactivateMISPPartnerLicense:
       "id": "mosip.pms.update.misp.license.patch",
       "version": "1.0",
       "requestTime": "$TIMESTAMP$",
-      "mispLicenseId": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_sid_mispLicenseId$",
+      "mispLicenseId": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_Smoke_sid_mispLicenseId$",
       "status": "INACTIVE"
 }'
     output: '{

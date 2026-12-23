@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
 
+import io.mosip.pms.common.util.Jackson2RestTemplateSupport;
 import io.mosip.pms.partner.keycloak.service.RestInterceptor;
 
 @Configuration
@@ -17,7 +18,7 @@ public class KeycloakRestTemplateConfig {
 	
 	@Bean(name = "keycloakRestTemplate")
 	public RestTemplate getRestTemplate() {
-		RestTemplate restTemplate = new RestTemplate();
+		RestTemplate restTemplate = Jackson2RestTemplateSupport.useJackson2(new RestTemplate());
 		restTemplate.setInterceptors(Collections.singletonList(restInterceptor));
 		return restTemplate;
 	}

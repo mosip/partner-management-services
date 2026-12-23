@@ -1,0 +1,11 @@
+{
+  "id": "5b1c2a10-0003-4a00-8000-000000000001",
+  "name": "auditmanager-audits",
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/auditmanager/audits"
+  },
+  "response": {
+    "proxyBaseUrl": "http://audit-stub:8080"
+  }
+}

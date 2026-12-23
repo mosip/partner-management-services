@@ -1,0 +1,33 @@
+{
+  "id": "5b1c2a10-0004-4a00-8000-000000000001",
+  "name": "datashare-create",
+  "request": {
+    "method": "POST",
+    "urlPathPattern": "/v1/datashare/create/[^/]+/[^/]+"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "id": null,
+      "version": null,
+      "responsetime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+      "dataShare": {
+        "url": "http://localhost:8090/v1/datashare/get/{{request.path.[3]}}/{{request.path.[4]}}/local-stub-share",
+        "validForInMinutes": 30,
+        "transactionsAllowed": 1,
+        "policyId": "{{request.path.[3]}}",
+        "subscriberId": "{{request.path.[4]}}",
+        "signature": "LOCAL-STUB"
+      },
+      "response": {
+        "url": "http://localhost:8090/v1/datashare/get/{{request.path.[3]}}/{{request.path.[4]}}/local-stub-share",
+        "validForInMinutes": 30,
+        "transactionsAllowed": 1,
+        "policyId": "{{request.path.[3]}}",
+        "subscriberId": "{{request.path.[4]}}"
+      },
+      "errors": []
+    }
+  }
+}

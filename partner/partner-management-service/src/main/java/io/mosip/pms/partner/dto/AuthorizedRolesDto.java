@@ -5,6 +5,12 @@ import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+import jakarta.annotation.PostConstruct;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 
@@ -232,5 +238,73 @@ public class AuthorizedRolesDto {
 	private List<String> getnotifications;
 
 	private List<String> patchdismissnotification;
+
+	// Policy Management Controller (merged from policy-management-service, MOSIP-45834)
+	private List<String> postpoliciesgroupnew;
+
+	private List<String> putpoliciesgrouppolicygroupid;
+
+	private List<String> postpolicies;
+
+	private List<String> postpoliciespolicyidgrouppublish;
+	
+	private List<String> putpoliciespolicyid;
+	
+	private List<String> patchpoliciespolicyidgrouppolicygroupid;
+	
+	private List<String> getpolicies;
+	
+	private List<String> getpoliciespolicyid;
+	
+	private List<String> getpoliciesapikey;
+	
+	private List<String> getpoliciespolicyidpartnerpartnerid;
+	
+	private List<String> getpoliciesgrouppolicygroupid;
+	
+	private List<String> getpoliciesgroupall;
+	
+	private List<String> postpoliciesgroupsearch;
+	
+	private List<String> postpoliciessearch;
+	
+	private List<String> getpoliciesconfigkey;
+	
+	private List<String> postpoliciesgroupfiltervalues;
+	
+	private List<String> postpoliciesfiltervalues;
+	
+	private List<String> getactivegroupgroupname;
+
+	private List<String> getpolicygroups;
+
+	private List<String> getallpolicies;
+
+	private List<String> patchdeactivatepolicy;
+
+	private List<String> patchdeactivatepolicygroup;
+
+
+	/**
+	 * Spring Security 7 rejects duplicate roles in hasAnyRole, so every configured
+	 * role list is replaced with a de-duplicated copy (first occurrence order kept).
+	 */
+	@PostConstruct
+	public void removeDuplicateRoles() {
+		for (Field field : AuthorizedRolesDto.class.getDeclaredFields()) {
+			if (Modifier.isStatic(field.getModifiers()) || !List.class.isAssignableFrom(field.getType())) {
+				continue;
+			}
+			try {
+				field.setAccessible(true);
+				List<?> roles = (List<?>) field.get(this);
+				if (roles != null) {
+					field.set(this, new ArrayList<>(new LinkedHashSet<>(roles)));
+				}
+			} catch (IllegalAccessException e) {
+				throw new IllegalStateException("Unable to de-duplicate roles of field " + field.getName(), e);
+			}
+		}
+	}
 
 }

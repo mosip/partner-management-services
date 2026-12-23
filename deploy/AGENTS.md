@@ -17,7 +17,7 @@ Run these scripts against a Kubernetes cluster (Rancher / ops host) to install, 
 ```text
 deploy/
 ├── copy_cm_func.sh           # shared helper: copy a configmap/secret across namespaces
-├── pms/                      # primary PMS install (partner + policy manager charts)
+├── pms/                      # primary PMS install (pms-partner chart: partner + policy APIs)
 │   ├── install.sh
 │   ├── delete.sh
 │   ├── restart.sh
@@ -38,11 +38,11 @@ deploy/
 
 | Script | Role |
 |--------|------|
-| `install.sh [kubeconfig]` | Create `pms` NS, Istio label, copy shared ConfigMaps, Helm install `pms-partner` + `pms-policy` |
-| `delete.sh` | Tear down the install |
+| `install.sh [kubeconfig]` | Create `pms` NS, Istio label, copy shared ConfigMaps, Helm install `pms-partner` (serves partner and policy APIs) |
+| `delete.sh` | Tear down the install (also removes a `pms-policy` release left from a pre-merge install) |
 | `restart.sh` | Rolling restart of deployments |
 
-`install.sh` flow: create namespace `pms` → enable Istio injection → copy `global`, `artifactory-share`, `config-server-share` ConfigMaps via `copy_cm_func.sh` → `helm install pms-partner mosip/pms-partner` and `helm install pms-policy mosip/pms-policy` (both pinned to `CHART_VERSION` in the script, CORS origin set from the `global` ConfigMap's `mosip-pmp-host`) → wait for rollout.
+`install.sh` flow: create namespace `pms` → enable Istio injection → copy `global`, `artifactory-share`, `config-server-share` ConfigMaps via `copy_cm_func.sh` → `helm install pms-partner mosip/pms-partner` (pinned to `CHART_VERSION` in the script, CORS origin set from the `global` ConfigMap's `mosip-pmp-host`) → wait for rollout.
 
 ```bash
 cd deploy/pms

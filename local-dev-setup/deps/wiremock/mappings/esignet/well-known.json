@@ -1,0 +1,23 @@
+{
+  "id": "5b1c2a10-0006-4a00-8000-000000000003",
+  "name": "esignet-openid-configuration",
+  "request": {
+    "method": "GET",
+    "urlPath": "/v1/esignet/oidc/.well-known/openid-configuration"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "issuer": "http://localhost:8090/v1/esignet",
+      "authorization_endpoint": "http://localhost:8090/authorize",
+      "token_endpoint": "http://localhost:8090/v1/esignet/oauth/v2/token",
+      "userinfo_endpoint": "http://localhost:8090/v1/esignet/oidc/userinfo",
+      "jwks_uri": "http://localhost:8090/v1/esignet/oidc/.well-known/jwks.json",
+      "scopes_supported": ["openid", "profile", "email", "phone"],
+      "response_types_supported": ["code"],
+      "claims_supported": ["name", "email", "phone_number"],
+      "acr_values_supported": ["mosip:idp:acr:generated-code", "mosip:idp:acr:biometrics"]
+    }
+  }
+}

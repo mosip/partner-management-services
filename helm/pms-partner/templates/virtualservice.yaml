@@ -16,10 +16,17 @@ spec:
   - "*"
   gateways:
   {{- include "common.tplvalues.render" ( dict "value" .Values.istio.gateways "context" $ ) | nindent 4 }}
+  {{- /* istio.prefix (single value, before the merge) is still honoured and de-duplicated against istio.prefixes */}}
+  {{- $prefixes := default (list) .Values.istio.prefixes }}
+  {{- if and .Values.istio.prefix (not (has .Values.istio.prefix $prefixes)) }}
+  {{- $prefixes = append $prefixes .Values.istio.prefix }}
+  {{- end }}
   http:
   - match:
+    {{- range $prefixes }}
       - uri:
-          prefix: {{ .Values.istio.prefix }}
+          prefix: {{ . }}
+    {{- end }}
     route:
     - destination:
         host: {{ template "common.names.fullname" . }}

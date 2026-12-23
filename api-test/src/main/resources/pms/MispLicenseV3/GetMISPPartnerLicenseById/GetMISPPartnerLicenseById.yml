@@ -8,10 +8,10 @@ GetMISPPartnerLicenseById:
     inputTemplate: pms/MispLicenseV3/GetMISPPartnerLicenseById/getMISPPartnerLicenseById
     outputTemplate: pms/MispLicenseV3/GetMISPPartnerLicenseById/GetMISPPartnerLicenseByIdResult
     input: '{
-      "mispLicenseId": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_sid_mispLicenseId$"
+      "mispLicenseId": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_Smoke_sid_mispLicenseId$"
 }'
     output: '{
-      "mispLicenseId": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_sid_mispLicenseId$",
+      "mispLicenseId": "$ID:GenerateMISPPartnerLicense_Regenerate_Via_Repeat_Post_Smoke_sid_mispLicenseId$",
       "status": "ACTIVE",
       "maskedLicenseKey": "$REGEXP:\\\\*+.{4}",
       "policyId": "$ID:DefineMISPPolicy_All_Valid_Smoke_pms_sid_id$",

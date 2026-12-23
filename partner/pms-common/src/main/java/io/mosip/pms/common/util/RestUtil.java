@@ -13,6 +13,7 @@ import java.util.Optional;
 
 import javax.net.ssl.SSLContext;
 
+
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
@@ -349,7 +350,7 @@ public class RestUtil {
 		HttpClientBuilder httpClientBuilder = HttpClients.custom()
 				.setConnectionManager(connectionManager);
 		requestFactory.setHttpClient(httpClientBuilder.build());
-		return new RestTemplate(requestFactory);
+		return Jackson2RestTemplateSupport.useJackson2(new RestTemplate(requestFactory));
 	}
 
 	/**
@@ -371,7 +372,7 @@ public class RestUtil {
 			try {
 				HttpEntity<Object> httpEntity =new HttpEntity<Object> (requestType);
 				HttpHeaders httpHeader = httpEntity.getHeaders();
-				Iterator<String> iterator = httpHeader.keySet().iterator();
+				Iterator<String> iterator = httpHeader.headerNames().iterator();
 				while (iterator.hasNext()) {
 					String key = iterator.next();
 					if (!(headers.containsKey("Content-Type") && key.equals("Content-Type"))) {

@@ -1,0 +1,67 @@
+{
+  "_comment": "LOCAL-ONLY OAuth clients for the token stub; secrets are test-only dummies, never deploy. mosip-resident-client / mosip-regproc-client service-account roles copied from mosip/keycloak helm/keycloak-init/values.yaml (saroles of those clients; same PARTNER_ADMIN/RESIDENT/REGISTRATION_PROCESSOR entries in deploy/import-init-values.yaml).",
+  "clients": {
+    "mosip-pms-client": {
+      "secret": "local-dummy-pms-client-secret",
+      "roles": [
+        "PARTNER_ADMIN",
+        "KEY_MAKER"
+      ]
+    },
+    "mosip_testrig_client": {
+      "secret": "local-dummy-testrig-client-secret",
+      "roles": [
+        "PARTNER_ADMIN"
+      ]
+    },
+    "mosip-partner-client": {
+      "secret": "local-dummy-partner-client-secret",
+      "roles": [
+        "PARTNER"
+      ]
+    },
+    "mosip-admin-client": {
+      "secret": "local-dummy-admin-client-secret",
+      "roles": []
+    },
+    "mosip-resident-client": {
+      "secret": "local-dummy-resident-client-secret",
+      "roles": [
+        "RESIDENT",
+        "PARTNER_ADMIN",
+        "CREDENTIAL_REQUEST",
+        "offline_access",
+        "uma_authorization",
+        "SUBSCRIBE_AUTHENTICATION_TRANSACTION_STATUS_GENERAL",
+        "SUBSCRIBE_AUTH_TYPE_STATUS_UPDATE_ACK_GENERAL",
+        "SUBSCRIBE_CREDENTIAL_STATUS_UPDATE_GENERAL",
+        "SUBSCRIBE_REGISTRATION_PROCESSOR_WORKFLOW_COMPLETED_EVENT_GENERAL"
+      ]
+    },
+    "mosip-regproc-client": {
+      "secret": "local-dummy-regproc-client-secret",
+      "roles": [
+        "REGISTRATION_PROCESSOR",
+        "DATA_READ",
+        "DOCUMENT_READ",
+        "BIOMETRIC_READ",
+        "METADATA_READ",
+        "CREATE_SHARE",
+        "CREDENTIAL_REQUEST",
+        "PARTNER",
+        "PARTNER_ADMIN",
+        "PMS_USER",
+        "POLICYMANAGER",
+        "PUBLISH_CREDENTIAL_STATUS_UPDATE_GENERAL",
+        "PUBLISH_REGISTRATION_PROCESSOR_WORKFLOW_COMPLETED_EVENT_GENERAL",
+        "PUBLISH_REGISTRATION_PROCESSOR_WORKFLOW_PAUSED_FOR_ADDITIONAL_INFO_EVENT_GENERAL",
+        "SUBSCRIBE_REGISTRATION_PROCESSOR_WORKFLOW_COMPLETED_EVENT_GENERAL",
+        "SUBSCRIBE_REGISTRATION_PROCESSOR_WORKFLOW_PAUSED_FOR_ADDITIONAL_INFO_EVENT_GENERAL"
+      ]
+    },
+    "admin-cli": {
+      "public": true,
+      "roles": []
+    }
+  }
+}

@@ -1,5 +1,7 @@
 package io.mosip.pms.test.misp.service.impl;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -51,6 +53,7 @@ import static org.mockito.Mockito.when;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class InfraProviderServiceImplTest {
 
 	@Autowired
@@ -631,8 +634,8 @@ public class InfraProviderServiceImplTest {
 	}
 
 	private void setLoggedInUser(String userId) {
-		io.mosip.kernel.openid.bridge.model.AuthUserDetails userDetails =
-				Mockito.mock(io.mosip.kernel.openid.bridge.model.AuthUserDetails.class);
+		io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails userDetails =
+				Mockito.mock(io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails.class);
 		when(userDetails.getUserId()).thenReturn(userId);
 		org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
 				new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(userDetails, null, new ArrayList<>()));
@@ -1270,8 +1273,8 @@ public class InfraProviderServiceImplTest {
 		for (String role : roles) {
 			authorities.add(new org.springframework.security.core.authority.SimpleGrantedAuthority(role));
 		}
-		io.mosip.kernel.openid.bridge.model.AuthUserDetails user = Mockito
-				.mock(io.mosip.kernel.openid.bridge.model.AuthUserDetails.class);
+		io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails user = Mockito
+				.mock(io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails.class);
 		Mockito.doReturn(authorities).when(user).getAuthorities();
 		org.springframework.security.core.Authentication authentication = Mockito
 				.mock(org.springframework.security.core.Authentication.class);

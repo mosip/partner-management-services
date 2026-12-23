@@ -1,0 +1,25 @@
+{
+  "id": "5b1c2a10-0007-4a00-8000-000000000003",
+  "name": "keymanager-stub-getPartnerCertificate",
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/v1/keymanager/getPartnerCertificate/[^/]+"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": null,
+      "version": null,
+      "responsetime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+      "metadata": null,
+      "response": {
+        "certificateData": "-----BEGIN CERTIFICATE-----\nMIIDazCCAlOgAwIBAgIUAs+za7r3P/vd6ZBeO478dgd4uoEwDQYJKoZIhvcNAQEL\nBQAwUTEuMCwGA1UEAwwlVEVTVC1PTkxZIExvY2FsIFN0dWIgQ0EgKE1PU0lQLTQ1\nODM2KTESMBAGA1UECgwJVEVTVC1PTkxZMQswCQYDVQQGEwJYWDAgFw0yNjExMzAx\nMTQ4MzBaGA8yMTI2MTEwNjExNDgzMFowSDElMCMGA1UEAwwcVEVTVC1PTkxZIExv\nY2FsIFN0dWIgUGFydG5lcjESMBAGA1UECgwJVEVTVC1PTkxZMQswCQYDVQQGEwJY\nWDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALbtY2igy7D/QzZGoLXW\n7mbkZ9hxjYLeeH0Y4D1QqtNOAQ1ePXPuIwyeGt6C8qQH+devoRfbUkL514MSJiUC\n94+hoKi3dJkx3jsreYjapKuH19leHizaOIbckl0FqKPYtp8dtdlVA7AHJDtx0bYc\n1giaGHTLYspELedNZqBUl/eYxFJArIqKQeglLfbWeNzn8s0HOj0CmVe7RQRI6Dj9\nCPOhRIqDh6sU/wMaCMdIv4u0Q8ibInoP9gvpq3+be3WX2ajBHxAl6WxKzqXUeAwl\nj4fKSMZzz9vNCpe/wAzYl4TRqEpgMXuDC4EX/I/nWbyQrXSU4EDWkwtEWv1LQroG\nLKcCAwEAAaNCMEAwHQYDVR0OBBYEFC+KYLqERtKCaC0BNeJReLpmp2cSMB8GA1Ud\nIwQYMBaAFOgA3U13f9OgtL1v6LhJzfOupph/MA0GCSqGSIb3DQEBCwUAA4IBAQBs\n6liK+QXtZTrr2EqC2IEtITOIihDtimQP5KFpVWr4ohPlOuHOxd4xpi2ef16m2wBC\nK7vAFxhB+ud6Fbt7Wt9k5nrztENED+cYlcgqxBNRlOkYlE6wlr/DA/lNQpP0EV5+\nBPoy2BU7VwqljJKb1Y7eUHErdxDF6GjaJkVz034mev2WsyRkvwh7Kq5mRuPwRjRg\n3QF1BPwFvcLTAgdfmm6vVss0jaWE2VF7L85rpJ2cNxdt+oxPufMemq2bNwFDdH5u\nqfHEgp3aeIwcf4IklkMTTLxnPhbrnvhCS+ez3SFr8wW872JtO0Cae4xJkh0IBj5b\n7CwVFn8hoJfcMaVXnzW1\n-----END CERTIFICATE-----\n",
+        "timestamp": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss'}}"
+      },
+      "errors": []
+    }
+  }
+}

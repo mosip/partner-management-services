@@ -8,7 +8,7 @@
 
 | Area | Path | Guide |
 |------|------|-------|
-| **Java / Maven** (partner-management-service, policy-management-service, pms-common, policy-validator) | `partner/` | [`partner/AGENTS.md`](partner/AGENTS.md) |
+| **Java / Maven** (partner-management-service, pms-common, policy-validator) | `partner/` | [`partner/AGENTS.md`](partner/AGENTS.md) |
 | Fresh DB install (DDL) | `db_scripts/` | [`db_scripts/AGENTS.md`](db_scripts/AGENTS.md) |
 | Version upgrade SQL | `db_upgrade_scripts/` | [`db_upgrade_scripts/AGENTS.md`](db_upgrade_scripts/AGENTS.md) |
 | Cluster install scripts | `deploy/` | [`deploy/AGENTS.md`](deploy/AGENTS.md) |
@@ -27,7 +27,6 @@
 partner-management-services/       # git repo root (this AGENTS.md)
 ├── partner/                       # Maven parent → see partner/AGENTS.md
 │   ├── partner-management-service/
-│   ├── policy-management-service/
 │   ├── pms-common/
 │   └── policy-validator/
 ├── db_scripts/                    # Greenfield DB create → db_scripts/AGENTS.md
@@ -46,11 +45,11 @@ partner-management-services/       # git repo root (this AGENTS.md)
 
 - **Language / runtime**: Java, JDK 21.0.3 (`maven.compiler.source/target` = 21)
 - **Build tool**: Maven, version 3.9.6 (multi-module reactor rooted at `partner/pom.xml`, parent artifact `io.mosip.pms:pms-parent`)
-- **Framework**: Spring Boot 3.x
+- **Framework**: Spring Boot 4.1.2 (Spring Framework 7, Hibernate 7, Spring Cloud 2025.1.3, MOSIP kernel 1.4.1; PMS keeps Jackson 2 for its own JSON)
 - **Persistence**: Hibernate/JPA against PostgreSQL (dialect must be set to `org.hibernate.dialect.PostgreSQLDialect`, not a version-suffixed dialect — see README)
 - **Test frameworks**: JUnit (unit tests under each module's `src/test/java`), TestNG (functional API tests in `api-test`)
 - **Coverage**: JaCoCo (`jacoco-maven-plugin`), reported to SonarCloud (`mosip_partner-management-services` project)
-- **Containerization**: Docker (per-service `Dockerfile`), Helm charts for Kubernetes (`helm/pms-partner`, `helm/pms-policy`)
+- **Containerization**: Docker (per-service `Dockerfile`), Helm chart for Kubernetes (`helm/pms-partner`; it serves both `/v1/partnermanager` and `/v1/policymanager`)
 
 ## Build & Test Commands
 
@@ -92,6 +91,7 @@ Local overrides live in each service's `src/main/resources/application-dev.prope
 
 ## Project Structure Notes
 
+- One deployable service: `partner-management-service` serves the partner APIs (`/v1/partnermanager`) and the policy APIs (`/v1/policymanager`, package `io.mosip.pms.policy`) from a root servlet context; the prefixes come from `io.mosip.pms.config.PmsApiPathConfig`. The former `policy-management-service` module was merged into it (MOSIP-45834).
 - Java packages under each service follow `io.mosip.pms.<domain>` (e.g. `partner`, `policy`, `oauth`, `oidc`, `device`, `user`, `notification`, `config`, `exception`, `tasklets`).
 - Database schema/migration scripts are the source of truth for the `mosip_pms` schema — see `db_scripts/README.md` and `db_upgrade_scripts/README.MD` before changing entity mappings.
 - `_rendered/` at the repo root and Helm `Chart.lock` files are generated artifacts; do not hand-edit them.
@@ -106,7 +106,7 @@ Local overrides live in each service's `src/main/resources/application-dev.prope
 ## Pull Request Guidelines
 
 - Follow the existing commit/PR conventions visible in the repository's git history (conventional-style prefixes such as `fix:`, `feat:` are common).
-- Keep changes scoped to one service/module where possible; PMS's two services are independently deployable and independently versioned.
+- Keep changes scoped to one service/module where possible; PMS has one deployable service (`partner-management-service`, chart `pms-partner`).
 - Do not commit generated files (`_rendered/`, `Chart.lock`, build `target/` directories) or real credentials in any local override file (`application-dev.properties`, `bootstrap.properties`, or equivalents).
 - License: this project is licensed under MPL 2.0 (`LICENSE`); do not introduce dependencies incompatible with that license without flagging it.
 

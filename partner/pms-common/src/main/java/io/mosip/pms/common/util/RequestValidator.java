@@ -1,6 +1,6 @@
 package io.mosip.pms.common.util;
 
-import io.micrometer.core.lang.NonNull;
+import org.jspecify.annotations.NonNull;
 import io.mosip.kernel.core.logger.spi.Logger;
 import io.mosip.pms.common.constant.ValidationErrorCode;
 import io.mosip.pms.common.exception.RequestException;

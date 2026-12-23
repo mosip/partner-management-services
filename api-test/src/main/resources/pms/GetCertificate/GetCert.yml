@@ -54,7 +54,7 @@ GetPartnerCert:
    Pms_GetPartnerCert_DeviceProvider_All_Valid_Smoke:
       endPoint: /v1/partnermanager/partners/{partnerId}/certificate
       description: Validate that all partner certificates are successfully retrieved for a device provider with valid inputs
-      uniqueIdentifier: TC_PMS_GetPartnerCert_04	  
+      uniqueIdentifier: TC_PMS_GetPartnerCert_04
       role: partnerdevice
       checkErrorsOnlyInResponse: true
       restMethod: get
@@ -69,7 +69,7 @@ GetPartnerCert:
    Pms_GetPartnerCert_FtmProvider_All_Valid_Smoke:
       endPoint: /v1/partnermanager/partners/{partnerId}/certificate
       description: Get partner certificate succeeds for FTM providerValidate that all partner certificates are successfully retrieved for an FTM provider with valid inputs
-      uniqueIdentifier: TC_PMS_GetPartnerCert_02	  
+      uniqueIdentifier: TC_PMS_GetPartnerCert_02
       role: partnerftm
       checkErrorsOnlyInResponse: true
       restMethod: get

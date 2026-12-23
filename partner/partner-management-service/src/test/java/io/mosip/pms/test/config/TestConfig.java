@@ -20,7 +20,8 @@ import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
 
 @Configuration
 public class TestConfig {
-	@Bean
+	// "restTemplate" stands in for the auth adapter bean of that name (excluded from the test classpath)
+	@Bean(name = { "restTemplateConfig", "restTemplate" })
 	public RestTemplate restTemplateConfig()
 			throws KeyManagementException, NoSuchAlgorithmException, KeyStoreException {
 

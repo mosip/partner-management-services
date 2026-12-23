@@ -1,5 +1,7 @@
 package io.mosip.pms.test.device.service.impl;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -18,7 +20,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.HashMap;
 
-import io.mosip.kernel.openid.bridge.model.AuthUserDetails;
+import io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails;
 import io.mosip.pms.common.entity.PolicyGroup;
 import io.mosip.pms.common.repository.PolicyGroupRepository;
 import io.mosip.pms.common.response.dto.ResponseWrapperV2;
@@ -99,6 +101,7 @@ import io.mosip.pms.test.PartnerManagementServiceTest;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = { PartnerManagementServiceTest.class })
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class SBIServiceTest {
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -466,7 +469,7 @@ public class SBIServiceTest {
 		Mockito.when(deviceDetailSbiRepository.findByDeviceDetailAndSbi(request.getDeviceDetailId(), request.getSbiId())).thenReturn(null);
 		Mockito.when(deviceDetailRepository.findByIdAndIsDeletedFalseOrIsDeletedIsNull(request.getDeviceDetailId())).thenReturn(deviceDetail);
 
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -619,7 +622,7 @@ public class SBIServiceTest {
 		request.setSbiId("sbiid");
 		Mockito.when(deviceDetailSbiRepository.findByDeviceDetailAndSbi(request.getDeviceDetailId(), request.getSbiId())).thenReturn(validRecords);
 
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -729,7 +732,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void addDeviceToSbiTest() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -800,7 +803,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void addDeviceToSbiTest1() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -864,7 +867,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void addDeviceToSbiExceptionTest() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -919,7 +922,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void addDeviceToSbiExceptionTest2() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -955,7 +958,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void addDeviceToSbiExceptionTest3() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -986,7 +989,7 @@ public class SBIServiceTest {
 
 	@Test(expected = Exception.class)
 	public void addDeviceToSbiExceptionTest4() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1022,7 +1025,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void deactivateSbiTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("Device_Provider")
@@ -1070,7 +1073,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void deactivateSbiTest_InvalidSbiIdException() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1095,7 +1098,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void deactivateSbiTest_InvalidStatusException() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1112,7 +1115,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void deactivateSbiTest_Exception() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1138,7 +1141,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void deactivateSbiTest_UserIdNotExistsException() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1157,7 +1160,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void deactivateSbiTest_SbiNotApprovedException() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("Device_Provider")
@@ -1195,7 +1198,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void deactivateSbiTest_SbiAlreadyDeactivatedException() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("Device_Provider")
@@ -1233,7 +1236,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void deactivateSbiTest_SbiNotExistsException() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("Device_Provider")
@@ -1265,7 +1268,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void deactivateSbiTest_sbiProviderNotBelongsToUserException() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("Device_Provider")
@@ -1304,7 +1307,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void getAllSbiDetailsTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("Device_Provider")
@@ -1356,7 +1359,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void getAllDevicesForSbiTest() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1399,7 +1402,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void getAllDevicesForSbiTest_InvalidPartnerType() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1421,7 +1424,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void getAllDevicesForSbi_UserIdNotExistsTest() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1437,7 +1440,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void getAllDevicesForSbi_SbiNotExistsTest() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1457,7 +1460,7 @@ public class SBIServiceTest {
 
 	@Test
 	public void getAllDevicesForSbi_PartnerIdNotAssociatedWithUserTest() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1592,8 +1595,8 @@ public class SBIServiceTest {
 		}
 	}
 
-	private io.mosip.kernel.openid.bridge.model.MosipUserDto getMosipUserDto() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = new io.mosip.kernel.openid.bridge.model.MosipUserDto();
+	private io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto getMosipUserDto() {
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = new io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto();
 		mosipUserDto.setUserId("123");
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;

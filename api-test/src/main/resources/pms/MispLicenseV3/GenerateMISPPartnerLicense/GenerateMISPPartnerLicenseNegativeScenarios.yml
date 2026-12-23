@@ -4,7 +4,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_01
       description: Validate that generating a MISP partner license fails when no access token is provided
       role: invalidtoken
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -28,7 +28,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_02
       description: Validate that generating a MISP partner license fails when an invalid request ID is provided
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -52,7 +52,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_03
       description: Validate that generating a MISP partner license fails when the request ID is not provided
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -76,7 +76,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_04
       description: Validate that generating a MISP partner license fails when the request ID is null
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -100,7 +100,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_05
       description: Validate that generating a MISP partner license fails when the request ID is left empty
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -124,7 +124,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_06
       description: Validate that generating a MISP partner license fails when an invalid version is provided
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -148,7 +148,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_07
       description: Validate that generating a MISP partner license fails when the version is not provided
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -172,7 +172,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_08
       description: Validate that generating a MISP partner license fails when the version is set to null
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -196,7 +196,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_09
       description: Validate that generating a MISP partner license fails when an unsupported version value 1 is provided
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -244,7 +244,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_11
       description: Validate that generating a MISP partner license fails when the request time is set in the past
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -292,7 +292,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_13
       description: Validate that generating a MISP partner license fails when an invalid partner ID is provided
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -340,7 +340,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_15
       description: Validate that generating a MISP partner license fails when the partner ID is set to null
       role: partneradmin
-      restMethod: post		
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -364,7 +364,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_16
       description: Validate that generating a MISP partner license fails when an invalid license key name is provided
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -388,7 +388,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_17
       description: Validate that generating a MISP partner license fails when the license key name is left empty
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -412,7 +412,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_18
       description: Validate that generating a MISP partner license fails when the expiry date is left empty
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -436,7 +436,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_19
       description: Validate that generating a MISP partner license fails when the expiry date is set in the past
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{
@@ -484,7 +484,7 @@ GenerateMISPPartnerLicenseNegativeScenarios:
       uniqueIdentifier: TC_PMS_GenerateMISPPartnerLicenseNegativeScenarios_20
       description: Validate that generating a MISP partner license fails when the license key name has already been registered
       role: partneradmin
-      restMethod: post	
+      restMethod: post
       inputTemplate: pms/MispLicenseV3/GenerateMISPPartnerLicense/GenerateMISPPartnerLicense
       outputTemplate: pms/error
       input: '{

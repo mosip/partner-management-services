@@ -61,10 +61,6 @@ jobs:
             SERVICE_NAME: 'partner-management-service'
             BUILD_ARTIFACT: 'partner'
             SQUASH_LAYERS: '6'
-          - SERVICE_LOCATION: 'partner/policy-management-service'
-            SERVICE_NAME: 'policy-management-service'
-            BUILD_ARTIFACT: 'partner'
-            SQUASH_LAYERS: '6'
       fail-fast: false
     name: ${{ matrix.SERVICE_NAME }}
     uses: mosip/kattu/.github/workflows/docker-build.yml@master-java21

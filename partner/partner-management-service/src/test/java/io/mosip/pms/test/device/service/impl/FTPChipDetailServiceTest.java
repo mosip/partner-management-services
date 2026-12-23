@@ -1,5 +1,7 @@
 package io.mosip.pms.test.device.service.impl;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -11,7 +13,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
 
-import io.mosip.kernel.openid.bridge.model.AuthUserDetails;
+import io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails;
 import io.mosip.pms.common.constant.EventType;
 import io.mosip.pms.common.dto.OriginalCertDownloadResponseDto;
 import io.mosip.pms.common.dto.Type;
@@ -43,7 +45,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.*;
 import org.springframework.http.MediaType;
@@ -84,6 +86,7 @@ import io.mosip.pms.test.PartnerManagementServiceTest;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = { PartnerManagementServiceTest.class })
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class FTPChipDetailServiceTest {
 
 	@InjectMocks
@@ -116,10 +119,10 @@ public class FTPChipDetailServiceTest {
 	@Mock
 	private ObjectMapper objectMapper;
 
-	@MockBean
+	@MockitoBean
 	private WebSubPublisher webSubPublisher;
 
-	@MockBean
+	@MockitoBean
 	private AuditUtil auditUtil;
 
 	@Autowired
@@ -1074,7 +1077,7 @@ public class FTPChipDetailServiceTest {
 		ftpChipDetail.setCertificateAlias("Certificate Alias");
 		when(ftpChipDetailRepository.findById((String) any())).thenReturn(Optional.of(ftpChipDetail));
 
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1288,8 +1291,8 @@ public class FTPChipDetailServiceTest {
 		verify(webSubPublisher).notify((EventType) any(), (Map<String, Object>) any(), (Type) any());
 	}
 
-	private io.mosip.kernel.openid.bridge.model.MosipUserDto getMosipUserDto() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = new io.mosip.kernel.openid.bridge.model.MosipUserDto();
+	private io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto getMosipUserDto() {
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = new io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto();
 		mosipUserDto.setUserId("123");
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;
@@ -1297,7 +1300,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void deactivateFtmTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("FTM_Provider")
@@ -1334,7 +1337,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void deactivateFtm_FtmNotApprovedTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("FTM_Provider")
@@ -1371,7 +1374,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void deactivateFtm_FtmDeactivatedTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("FTM_Provider")
@@ -1408,7 +1411,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void deactivateFtm_InvalidStatusTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("FTM_Provider")
@@ -1445,7 +1448,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void deactivateFtmTestException() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1468,7 +1471,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void deactivateFtmTestException1() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1484,7 +1487,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void deactivateFtmTestException2() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1510,7 +1513,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void getFtmCertificateData_Test() throws Exception{
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("FTM_Provider")
@@ -1555,7 +1558,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void getFtmCertificateData_FtmDeactivatedTest() throws Exception{
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("FTM_Provider")
@@ -1596,7 +1599,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void getFtmCertificateData_InvalidFtmStatusTest() throws Exception{
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("FTM_Provider")
@@ -1637,7 +1640,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void getFtmCertificateData_userIdNotExistsTest() throws Exception{
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1659,7 +1662,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void getFtmCertificateData_Test2() throws Exception{
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("FTM_PROVIDER")
@@ -1709,7 +1712,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void getFtmCertificateData_Test3() throws Exception{
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1736,7 +1739,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void getPartnersFtmChipDetailsTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("PARTNER_ADMIN")
@@ -1776,7 +1779,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void getPartnersFtmChipDetailsTestException() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1794,7 +1797,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void ftmChipDetailTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1907,7 +1910,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void ftmChipDetailTest1() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -1990,7 +1993,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void ftmChipDetailPartnerServiceExceptionTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
@@ -2013,7 +2016,7 @@ public class FTPChipDetailServiceTest {
 
 	@Test
 	public void ftmChipDetailApiAccessibleExceptionTest() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);

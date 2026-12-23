@@ -1,5 +1,7 @@
 package io.mosip.pms.test.partner.service.impl;
 
+import org.springframework.test.context.TestExecutionListeners;
+import io.mosip.pms.test.config.MockitoAnnotationsTestExecutionListener;
 import static io.mosip.pms.partner.manager.constant.ErrorCode.PARTNER_NOT_ACTIVE_EXCEPTION;
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -15,7 +17,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 import io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails;
-import io.mosip.kernel.openid.bridge.model.MosipUserDto;
+import io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto;
 import io.mosip.pms.common.dto.PageResponseV2Dto;
 import io.mosip.pms.common.dto.TrustCertTypeListResponseDto;
 import io.mosip.pms.common.dto.TrustCertificateSummaryDto;
@@ -43,9 +45,9 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
@@ -97,6 +99,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 @RunWith(SpringRunner.class)
 @AutoConfigureMockMvc
 @Import(TestSecurityConfig.class)
+@TestExecutionListeners(listeners = MockitoAnnotationsTestExecutionListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 public class PartnerManagementServiceImplTest {
 
 	private AuthUserDetails mockAuthUserDetails(String userId, String... authorities) {
@@ -112,14 +115,14 @@ public class PartnerManagementServiceImplTest {
 		return details;
 	}
 
-	private io.mosip.kernel.openid.bridge.model.AuthUserDetails mockBridgeAuthUserDetails(String userId) {
+	private io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails mockBridgeAuthUserDetails(String userId) {
 		MosipUserDto mosipUserDto = getMosipUserDto();
 		mosipUserDto.setUserId(userId);
-		return new io.mosip.kernel.openid.bridge.model.AuthUserDetails(mosipUserDto, userId);
+		return new io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails(mosipUserDto, userId);
 	}
 
 	private void mockBridgeAuthUserDetails(String userId, String... roles) {
-		io.mosip.kernel.openid.bridge.model.AuthUserDetails authUserDetails = mockBridgeAuthUserDetails(userId);
+		io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails authUserDetails = mockBridgeAuthUserDetails(userId);
 		Collection<GrantedAuthority> authorities = new ArrayList<>();
 		for (String role : roles) {
 			authorities.add(new SimpleGrantedAuthority(role));
@@ -143,13 +146,13 @@ public class PartnerManagementServiceImplTest {
 	@Mock
 	PartnerRepository partnerRepository;
 
-	@MockBean
+	@MockitoBean
 	PartnerServiceRepository partnerServiceRepository;
 	
 	@Mock
 	PartnerPolicyRequestRepository partnerPolicyRequestRepository;
 
-	@MockBean
+	@MockitoBean
 	PolicyGroupRepository policyGroupRepository;
 
 	@Mock
@@ -195,13 +198,13 @@ public class PartnerManagementServiceImplTest {
 	@Qualifier("selfTokenRestTemplate")
 	private RestTemplate restTemplate;
 
-	@MockBean
+	@MockitoBean
 	private AuditUtil audit;
 	
-	@MockBean
+	@MockitoBean
 	private NotificatonService notificationService;
 	
-	@MockBean
+	@MockitoBean
 	private RestUtil restUtil;
 	
 	@Mock
@@ -216,7 +219,7 @@ public class PartnerManagementServiceImplTest {
 	@Mock
 	Environment environment;
 
-	@MockBean
+	@MockitoBean
 	KeyManagerHelper keyManagerHelper;
 
     @Value("${pmp.allowed.credential.types}")
@@ -1471,9 +1474,9 @@ public class PartnerManagementServiceImplTest {
 		policyGroup.setDesc("descr");
 		when(policyGroupRepository.findPolicyGroupById(anyString())).thenReturn(policyGroup);
 
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
-		io.mosip.kernel.openid.bridge.model.AuthUserDetails authUserDetails =
-				new io.mosip.kernel.openid.bridge.model.AuthUserDetails(mosipUserDto, "123");
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails authUserDetails =
+				new io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails(mosipUserDto, "123");
 		SecurityContextHolder.setContext(securityContext);
 		when(authentication.getPrincipal()).thenReturn(authUserDetails);
 		when(securityContext.getAuthentication()).thenReturn(authentication);
@@ -1762,9 +1765,9 @@ public class PartnerManagementServiceImplTest {
 
 	@Test
 	public void getAllPartnerPolicyRequestsTest02() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
-		io.mosip.kernel.openid.bridge.model.AuthUserDetails authUserDetails =
-				new io.mosip.kernel.openid.bridge.model.AuthUserDetails(mosipUserDto, "123");
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails authUserDetails =
+				new io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("Auth_Partner")
 		);
@@ -2207,8 +2210,8 @@ public class PartnerManagementServiceImplTest {
 		partnerManagementImpl.linkPolicyGroup(null, requestDto);
 	}
 
-	private io.mosip.kernel.openid.bridge.model.MosipUserDto getMosipUserDto() {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = new io.mosip.kernel.openid.bridge.model.MosipUserDto();
+	private io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto getMosipUserDto() {
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = new io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto();
 		mosipUserDto.setUserId("123");
 		mosipUserDto.setMail("abc@gmail.com");
 		return mosipUserDto;
@@ -2294,7 +2297,7 @@ public class PartnerManagementServiceImplTest {
 
 	@Test
 	public void updateAPIKeyTest_SuccessWithBothFields() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("PARTNER_ADMIN")
@@ -2408,7 +2411,7 @@ public class PartnerManagementServiceImplTest {
 
 	@Test
 	public void updateAPIKeyTest_PartnerNotActive() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("Auth_Partner")
@@ -2446,7 +2449,7 @@ public class PartnerManagementServiceImplTest {
 
 	@Test
 	public void updateAPIKeyTest_ApiKeyNotActive() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("PARTNER_ADMIN")
@@ -2484,7 +2487,7 @@ public class PartnerManagementServiceImplTest {
 
 	@Test
 	public void updateAPIKeyTest_NonAdminCannotUpdateExpiry() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("Auth_Partner")
@@ -2522,7 +2525,7 @@ public class PartnerManagementServiceImplTest {
 
 	@Test
 	public void updateAPIKeyTest_ExpiryDateInPast() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("PARTNER_ADMIN")
@@ -2560,7 +2563,7 @@ public class PartnerManagementServiceImplTest {
 
 	@Test
 	public void updateAPIKeyTest_InvalidStatus() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("PARTNER_ADMIN")
@@ -2598,7 +2601,7 @@ public class PartnerManagementServiceImplTest {
 
 	@Test
 	public void updateAPIKeyTest_ExceptionHandling() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(
 				new SimpleGrantedAuthority("PARTNER_ADMIN")
@@ -3313,7 +3316,7 @@ public class PartnerManagementServiceImplTest {
 	}
 
 	private void setupSecurityContextForBioextractor() throws Exception {
-		io.mosip.kernel.openid.bridge.model.MosipUserDto mosipUserDto = getMosipUserDto();
+		io.mosip.kernel.core.authmanager.authadapter.model.MosipUserDto mosipUserDto = getMosipUserDto();
 		AuthUserDetails authUserDetails = new AuthUserDetails(mosipUserDto, "123");
 		Collection<GrantedAuthority> newAuthorities = List.of(new SimpleGrantedAuthority("PARTNER_ADMIN"));
 		Method addAuthoritiesMethod = AuthUserDetails.class.getDeclaredMethod("addAuthorities", Collection.class, String.class);

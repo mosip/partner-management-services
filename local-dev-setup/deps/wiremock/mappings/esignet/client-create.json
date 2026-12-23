@@ -1,0 +1,22 @@
+{
+  "id": "5b1c2a10-0006-4a00-8000-000000000001",
+  "name": "esignet-client-create",
+  "request": {
+    "method": "POST",
+    "urlPathPattern": "/v1/esignet/client-mgmt/(oidc-client|oauth-client|client)"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "id": null,
+      "version": null,
+      "responsetime": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss.SSS'}}Z",
+      "response": {
+        "clientId": "{{jsonPath request.body '$.request.clientId'}}",
+        "status": "ACTIVE"
+      },
+      "errors": []
+    }
+  }
+}

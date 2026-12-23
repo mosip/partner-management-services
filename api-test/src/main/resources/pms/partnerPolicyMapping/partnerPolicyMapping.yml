@@ -1,7 +1,7 @@
 partnerPolicyMapping:
    Pms_partnerPolicyMapping_All_Valid_Smoke_sid:
       endPoint: /v1/partnermanager/partners/{partnerId}/policy/map
-      uniqueIdentifier: TC_PMS_RequestAPIKeyForAuthPartner_05	  
+      uniqueIdentifier: TC_PMS_RequestAPIKeyForAuthPartner_05
       description: Validate that partner policy mappings are retrieved successfully for all valid entries
       role: partnerauth
       checkErrorsOnlyInResponse: true
@@ -25,7 +25,7 @@ partnerPolicyMapping:
       description: Validate that partner-policy mappings are retrieved successfully for all valid entries in scenarios related to OIDC client deactivation
       role: partnerauth
       checkErrorsOnlyInResponse: true
-      additionalDependencies: TC_PMS_createPartnerSelfRegistration_01	  
+      additionalDependencies: TC_PMS_createPartnerSelfRegistration_01
       restMethod: post 
       inputTemplate: pms/partnerPolicyMapping/partnerPolicyMapping
       outputTemplate: pms/partnerPolicyMapping/partnerPolicyMappingResult
@@ -63,7 +63,7 @@ partnerPolicyMapping:
       description: Validate that retrieving partner-policy mappings fails when an invalid policy name is provided     
       role: partnerauth
       checkErrorsOnlyInResponse: true
-      additionalDependencies: TC_PMS_createPartnerSelfRegistration_01	  
+      additionalDependencies: TC_PMS_createPartnerSelfRegistration_01
       restMethod: post 
       inputTemplate: pms/partnerPolicyMapping/partnerPolicyMapping
       outputTemplate: pms/error
@@ -476,7 +476,7 @@ partnerPolicyMapping:
       inputTemplate: pms/partnerPolicyMapping/partnerPolicyMapping
       outputTemplate: pms/partnerPolicyMapping/partnerPolicyMappingResult
       input: '{
-        "partnerId": "$ID:PartnerSelfRegistration_credentialpartner_ForCredentialTypeRole_All_Valid_sid_partnerId$",
+        "partnerId": "$ID:PartnerSelfRegistration_credentialpartner_ForCredentialTypeRole_All_Valid_Smoke_sid_partnerId$",
         "policyName": "$ID:DefinePolicy_All_Valid_For_CredentialPartner_CredentialTypePartnerRole_Retry_sid_name$",
         "useCaseDescription": "Need to submit the payment",
 		"requesttime": "$TIMESTAMP$"
@@ -564,7 +564,7 @@ partnerPolicyMapping:
       output: '{
         "message": "Policy mapping request submitted successfully."
     }'
-   Pms_partnerPolicyMapping_For_DBValidator_Only_sid:
+   Pms_partnerPolicyMapping_For_DBValidator_Only_Smoke_sid:
       endPoint: /v1/partnermanager/partners/{partnerId}/policy/map
       uniqueIdentifier: TC_PMS_RequestAPIKeyForAuthPartner_11
       description: Submit the policy-mapping request for the DBValidator_07 MISP partner
@@ -574,7 +574,7 @@ partnerPolicyMapping:
       inputTemplate: pms/partnerPolicyMapping/partnerPolicyMapping
       outputTemplate: pms/partnerPolicyMapping/partnerPolicyMappingResult
       input: '{
-        "partnerId": "$ID:MISPPartnerRegistration_For_DBValidator_Only_sid_partnerId$",
+        "partnerId": "$ID:MISPPartnerRegistration_For_DBValidator_Only_Smoke_sid_partnerId$",
         "policyName": "$ID:DefineMISPPolicy_All_Valid_Smoke_pms_sid_name$",
         "useCaseDescription": "Need to generate a MISP license",
 		"requesttime": "$TIMESTAMP$"
