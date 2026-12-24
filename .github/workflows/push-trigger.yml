@@ -26,7 +26,7 @@ on:
 
 jobs:
   build-maven-partner:
-    uses: mosip/kattu/.github/workflows/maven-build.yml@master-java21
+    uses: mosip/kattu/.github/workflows/maven-build.yml@v0.0.1
     with:
       SERVICE_LOCATION: ./partner
       BUILD_ARTIFACT: partner
@@ -35,13 +35,14 @@ jobs:
       OSSRH_SECRET: ${{ secrets.OSSRH_SECRET }}
       OSSRH_TOKEN: ${{ secrets.OSSRH_TOKEN }}
       GPG_SECRET: ${{ secrets.GPG_SECRET }}
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
 
   publish_to_nexus:
     if: "${{ !contains(github.ref, 'master') && github.event_name != 'pull_request' && github.event_name != 'release' && github.event_name != 'prerelease' && github.event_name != 'publish' }}"
 
     needs: build-maven-partner
-    uses: mosip/kattu/.github/workflows/maven-publish-to-nexus.yml@master-java21
+    uses: mosip/kattu/.github/workflows/maven-publish-to-nexus.yml@v0.0.1
     with:
       SERVICE_LOCATION: ./partner
     secrets:
@@ -50,6 +51,7 @@ jobs:
       OSSRH_URL: ${{ secrets.OSSRH_CENTRAL_URL }}
       OSSRH_TOKEN: ${{ secrets.OSSRH_TOKEN }}
       GPG_SECRET: ${{ secrets.GPG_SECRET }}
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
 
   build-dockers:
@@ -82,7 +84,7 @@ jobs:
   sonar_analysis:
     needs: build-maven-partner
     if: "${{  github.event_name != 'pull_request' }}"
-    uses: mosip/kattu/.github/workflows/maven-sonar-analysis.yml@master-java21
+    uses: mosip/kattu/.github/workflows/maven-sonar-analysis.yml@v0.0.1
     with:
       SERVICE_LOCATION: ./partner
     secrets:
@@ -90,12 +92,10 @@ jobs:
       ORG_KEY: ${{ secrets.ORG_KEY }}
       OSSRH_USER: ${{ secrets.OSSRH_USER }}
       OSSRH_SECRET: ${{ secrets.OSSRH_SECRET }}
-      OSSRH_TOKEN: ${{ secrets.OSSRH_TOKEN }}
-      GPG_SECRET: ${{ secrets.GPG_SECRET }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
 
   build-maven-apitest-pms:
-    uses: mosip/kattu/.github/workflows/maven-build.yml@master-java21
+    uses: mosip/kattu/.github/workflows/maven-build.yml@v0.0.1
     with:
       SERVICE_LOCATION: ./api-test
       BUILD_ARTIFACT: apitest-pms
@@ -104,12 +104,13 @@ jobs:
       OSSRH_SECRET: ${{ secrets.OSSRH_SECRET }}
       OSSRH_TOKEN: ${{ secrets.OSSRH_TOKEN }}
       GPG_SECRET: ${{ secrets.GPG_SECRET }}
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
 
 #  publish_to_nexus_apitest_pms:
 #    if: "${{ !contains(github.ref, 'master') && github.event_name != 'pull_request' && github.event_name != 'release' && github.event_name != 'prerelease' && github.event_name != 'publish' }}"
 #    needs: build-maven-apitest-pms
-#    uses: mosip/kattu/.github/workflows/maven-publish-to-nexus.yml@master-java21
+#    uses: mosip/kattu/.github/workflows/maven-publish-to-nexus.yml@v0.0.1
 #    with:
 #      SERVICE_LOCATION: ./api-test
 #    secrets:
@@ -118,6 +119,7 @@ jobs:
 #      OSSRH_URL: ${{ secrets.OSSRH_SNAPSHOT_URL }}
 #      OSSRH_TOKEN: ${{ secrets.OSSRH_TOKEN }}
 #      GPG_SECRET: ${{ secrets.GPG_SECRET }}
+#      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
 #      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
 
   build-apitest-pms-local:
@@ -192,7 +194,7 @@ jobs:
 #  sonar_analysis_apitest_pms:
 #    needs: build-maven-apitest-pms
 #    if: "${{  github.event_name != 'pull_request' }}"
-#    uses: mosip/kattu/.github/workflows/maven-sonar-analysis.yml@master-java21
+#    uses: mosip/kattu/.github/workflows/maven-sonar-analysis.yml@v0.0.1
 #    with:
 #      SERVICE_LOCATION: ./api-test
 #    secrets:
@@ -200,6 +202,4 @@ jobs:
 #      ORG_KEY: ${{ secrets.ORG_KEY }}
 #      OSSRH_USER: ${{ secrets.OSSRH_USER }}
 #      OSSRH_SECRET: ${{ secrets.OSSRH_SECRET }}
-#      OSSRH_TOKEN: ${{ secrets.OSSRH_TOKEN }}
-#      GPG_SECRET: ${{ secrets.GPG_SECRET }}
 #      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
